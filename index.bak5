@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relamatch</title>
+<meta name="description" content="出張マッサージの個人セラピストと、お客さんをつなぐ予約アプリ（試作版）">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fffaf8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: 1カラムのアプリ。上部に固定ナビ、本文はカード列とフォーム。 */
+:root{
+  --bg:#fffaf8; --surface:#ffffff; --fg:#2b2b2b; --muted:#555555; --line:#e6dfdb;
+  --accent:#555555; --accent-fg:#ffffff; --soft:#f8f1ee; --gold:#555555; --danger:#8a2f2f;
+  --base:linear-gradient(135deg,#ffffff 0%,#fafaf9 50%,#fefefe 100%);
+  --veins:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='1100'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0042 .0085' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.52 0 0 0 0 0.51 0 0 0 0 0.5 -6 0 0 0 1.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.2'/%3E%3C/svg%3E");
+  --display:'Shippori Mincho','Hiragino Mincho ProN',serif;
+  --body:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:var(--veins),var(--base);background-size:1100px 1100px,cover;background-attachment:fixed;color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:860px;margin:0 auto}
+header{padding:28px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:30px;margin:0;letter-spacing:.18em;padding-bottom:4px;border-bottom:1px solid var(--gold)}
+.sub{color:var(--muted);font-size:13px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);display:flex;gap:4px;border-bottom:1px solid var(--line);z-index:5;overflow-x:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 14px;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2{font-family:var(--display);font-size:22px;margin:28px 0 6px}
+h3{font-size:16px;margin:0}
+.note{background:var(--soft);padding:10px 14px;font-size:13px;color:var(--muted);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 0 var(--line),0 8px 20px -14px rgba(30,40,50,.35);border-radius:3px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px;flex:none}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--fg)}
+.tag.ok{color:var(--fg);border:1px solid var(--gold);background:transparent}
+.tag.warn{color:var(--fg);border:1px solid var(--gold);background:var(--soft)}
+.price{font-variant-numeric:tabular-nums;font-weight:700}
+.muted{color:var(--muted);font-size:13px}
+.btn{font:inherit;font-weight:700;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);padding:10px 16px;border-radius:4px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--gold)}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-width:0;width:100%}
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.full{grid-column:1/-1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 12px;border-radius:4px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:6px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .total{border-top:1px solid var(--line);padding-top:8px;font-size:17px}
+.check{flex-direction:row;align-items:flex-start;gap:10px;color:var(--fg);font-size:14px}
+.check input{width:auto;margin-top:6px}
+ul.rules{padding-left:20px;margin:8px 0}
+.banner{margin-top:20px;padding:18px 18px 20px;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--gold)}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.step{font-size:11px;padding:2px 7px;border:1px solid var(--line);color:var(--muted);border-radius:99px}
+.step.on{border-color:var(--accent);color:var(--fg)}
+.step.cur{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700}
+.strip{display:flex;gap:4px;margin:-16px -16px 4px;overflow-x:auto}
+.strip img{width:46%;height:150px;object-fit:cover;flex:none;max-width:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}
+.thumb{display:flex;flex-direction:column;gap:6px}
+.thumb img{width:100%;aspect-ratio:1;object-fit:cover}
+.chat{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-width:560px}
+.bubble{background:var(--surface);border:1px solid var(--line);padding:8px 12px;max-width:85%;align-self:flex-start}
+.bubble.mine{align-self:flex-end;background:var(--soft);border-color:var(--gold)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.chip:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:560px;margin:10px 0}
+.calh{text-align:center;font-size:12px;color:var(--muted)}
+.calc{font:inherit;background:var(--surface);color:var(--fg);border:1px solid var(--line);padding:4px 2px;min-height:52px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.calc small{font-size:10px;color:var(--muted);white-space:nowrap}
+.calc.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.calc:disabled{opacity:.35;cursor:not-allowed}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.locked{border-style:dashed;opacity:.75}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:4px;font-weight:700;z-index:20;max-width:calc(100% - 32px)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Relamatch</h1>
+  <span class="sub">リラクゼーションの個人セラピストと、お客さんをつなぐ（試作版）</span>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var yen=function(n){return '¥'+n.toLocaleString('ja-JP')};
+var therapists=[
+ {id:'t1',gender:'f',acc:'any',age:28,joined:400,name:'ミサキ',area:'渋谷',years:6,menus:['body','head'],rating:4.8,reviews:42,note:'肩こり・首こりのボディケアが得意です。'},
+ {id:'t2',gender:'f',acc:'any',nowOn:true,farOk:false,age:24,joined:200,name:'ハルカ',area:'新宿',years:3,menus:['oil','head','aroma120'],rating:4.6,reviews:18,note:'アロマオイルでゆっくり整えます。'},
+ {id:'t3',gender:'m',acc:'any',nowOn:true,hours:[12,24],age:35,joined:900,name:'ユウ',area:'渋谷',years:9,menus:['body','oil','aroma120'],rating:4.9,reviews:77,note:'立ち仕事・デスクワークの疲れに。'},
+ {id:'t4',gender:'f',acc:'f',pop:6,extOk:false,farOk:false,age:22,joined:20,name:'ナナ',area:'池袋',years:2,menus:['head','body'],rating:4.5,reviews:9,note:'ヘッドケアで眠りの質を上げたい方へ。'},
+ {id:'t5',gender:'f',acc:'any',pop:3,nowOn:true,age:26,joined:2,name:'ハナ',area:'渋谷',years:1,menus:['body','oil'],rating:0,reviews:0,note:'先週から始めました。やさしい圧が得意です。'},
+ {id:'t6',gender:'f',acc:'any',pop:4,age:21,joined:5,name:'ミオ',area:'新宿',years:2,menus:['head','oil'],rating:0,reviews:0,note:'ヘッドケアとアロマで、ゆったり整えます。'},
+ {id:'t7',age:29,joined:300,name:'リカ',area:'梅田',years:5,menus:['body','oil'],rating:4.7,reviews:31,note:'大阪で活動しています。肩と首のケアが得意です。'},
+ {id:'t8',age:33,joined:120,name:'マイ',area:'名古屋',years:4,menus:['body','head'],rating:4.6,reviews:22,note:'デスクワークの疲れに。ていねいに整えます。'},
+ {id:'t9',age:27,joined:450,name:'サキ',area:'博多',years:3,menus:['oil','head','aroma120'],rating:4.8,reviews:40,note:'香りのよいオイルで、ゆっくり整えます。'},
+ {id:'t10',pop:1,age:23,joined:4,name:'アン',area:'札幌',years:1,menus:['head','body'],rating:0,reviews:0,note:'今月から始めました。ていねいに対応します。'}
+];
+var menus={head:{label:'ヘッドケア 45分',price:7000},body:{label:'ボディケア 60分',price:10000},oil:{label:'アロマオイル 90分',price:15000},aroma120:{label:'アロマオイル 120分',price:20000}};
+var MORD=['head','body','oil','aroma120'];
+function msort(a){a.sort(function(x,y){return MORD.indexOf(x)-MORD.indexOf(y)})}
+therapists.forEach(function(t){msort(t.menus)});
+var PMAX=25000;
+var rooms=[
+ {id:'r1',name:'渋谷スペースA',area:'渋谷',fee:1500,eq:['防犯カメラ(共用部)','シャワー','オートロック','女性管理者常駐']},
+ {id:'r2',name:'新宿レンタルサロン',area:'新宿',fee:1200,eq:['防犯カメラ(共用部)','シャワー','管理者常駐']},
+ {id:'r3',name:'池袋リラクスペース',area:'池袋',fee:1000,eq:['オートロック','管理者常駐']}
+];
+var slots=['10:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00','03:00'];
+var NIGHT=['22:00','00:00','03:00'];
+var PM={per:{n:'システム使用料',m:0,p:550,d:'予約を承認するたびに¥550を、カード（Stripe）でお支払いいただきます。前払い（チャージ）はありません。最初の1か月は無料です。'}};
+var STRICT=true;var TRIAL_DAYS=7;
+var state={role:STRICT?(/[?&]role=ther/.test(location.search)?'ther':'cust'):'',admin:/[?&]admin=1/.test(location.search),ref:{code:'RELA-K7M2',count:0,coupon:0,used:'',list:[]},tref:{code:'RELA-T4Q9',count:0,ccount:0,used:''},now:{area:'',open:false,h:''},flags:[],me:{name:'',intro:'',photos:[],kyc:'none',gender:'',pref:'any'},payReg:'',reports:[],tp:{model:'per',left:1,credit:0,bal:0,topup:0,ledger:[],paid:false},custFee:true,ngT:[],ngC:[],ngLog:[],ngAsk:null,until:null,pr:null,expired:false,sim:{cust:200,pl:0,ps:30,bk:2,price:11500,ther:100,model:'per',rate:3.6,tm:0,tpb:550},favs:[],favOnly:false,age:'',chatT:'t1',msgs:{t1:[{f:'t',x:'ご予約の前に聞きたいことがあれば、ここから送ってください。'}]},props:[{id:1,name:'レンタルスペース渋谷A',area:'渋谷',by:'管理会社に承諾書をもらっています',st:'ok'},{id:2,name:'新宿ビジネスホテル',area:'新宿',by:'フロント責任者に口頭で確認',st:'pending'}],photos:[],plan:'light',trialEnd:null,reg:false,signup:{role:(/[?&]role=ther/.test(location.search)?'ther':(/[?&]role=cust/.test(location.search)?'cust':'')),agree:'',email:'',step:0},offers:[],surveys:[],openRev:{},reviews:{t1:[{r:5,c:'肩こりが本当に楽になりました。また指名します。',d:'10/18'},{r:4,c:'時間通りに来てくれて、とても丁寧でした。',d:'10/12'},{r:5,c:'会話も心地よく、リラックスできました。',d:'10/03'}],t7:[{r:5,c:'首のこりがほぐれました。',d:'10/15'},{r:4,c:'説明がわかりやすかったです。',d:'10/07'}]},notify:{area:'',push:true,mail:false},tab:'find',area:'',menu:'',sel:{pa:'',t:null,m:'body',p:'hotel',pn:'',d:0,s:'14:00',agree:false},bookings:[],applications:[]};
+var tabs=[['guide','使い方'],['find','探す'],['msg','メッセージ'],['book','お客さんの予約'],['plan','会員プラン'],['pro','セラピスト側'],['rooms','セラピスト募集'],['admin','運営'],['sim','収益試算'],['safety','安全']];
+
+function $(id){return document.getElementById(id)}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},2400)}
+function dateLabel(i){var d=new Date();d.setDate(d.getDate()+i+1);return (d.getMonth()+1)+'/'+d.getDate()+'('+'日月火水木金土'[d.getDay()]+')'}
+function price(t,k){return (t.prices&&t.prices[k]!=null)?t.prices[k]:menus[k].price}
+function travelOf(t){return t.travel||{same:1000,other:2000}}
+var OPTS=[{k:'head',l:'ヘッドスパ（15分）',d:2000},{k:'foot',l:'フットケア（15分）',d:2000},{k:'dry',l:'ドライヘッド（15分）',d:1500}];
+function optPrice(t,k){var o=t.opt&&t.opt[k];return (o&&o.price!=null)?o.price:OPTS.filter(function(x){return x.k===k})[0].d}
+function optOn(t,k){var o=t.opt&&t.opt[k];return !o||o.on!==false}
+function optCap(t){return t.optCap!=null?t.optCap:5000}
+function optList(t){return OPTS.filter(function(x){return optOn(t,x.k)})}
+function optSum(t,sel){return (sel||[]).reduce(function(a,k){return a+(optOn(t,k)?optPrice(t,k):0)},0)}
+function recvOk(t){return !t.banned}
+function avail(){return state.tp.credit||0}
+function feeDue(){return state.tp.left>0?0:Math.max(0,PM.per.p-avail())}
+function canFee(){return true}
+var WD_FEE=330,WD_MIN=1000;
+function wdRefund(){var b=state.tp.bal||0;return b>=WD_MIN?b-WD_FEE:0}
+function led(k,a){state.tp.ledger.unshift({at:new Date(),k:k,a:a})}
+function payFee(b){var d=feeDue();if(state.tp.left>0){b.feePaid=0;b.feeCard=0;return d}b.feePaid=PM.per.p;var c=Math.min(state.tp.credit||0,PM.per.p);state.tp.credit=(state.tp.credit||0)-c;b.feeCard=PM.per.p-c;if(c>0)led('使用料（クレジット）',-c);if(b.feeCard>0)led('使用料（カード・Stripe）',-b.feeCard);return d}
+function refundFee(b){if(b.feePaid){var cr=b.feePaid-(b.feeCard||0);if(cr>0){state.tp.credit=(state.tp.credit||0)+cr;led('使用料の返し（クレジットへ）',cr)}if(b.feeCard>0)led('使用料の返金（カードへ・Stripe）',b.feeCard);b.feePaid=0;b.feeCard=0}}
+function optLine(t){if(state.plan!=='top')return optList(t).length?'オプション（ヘッドスパなど）：プレミアム会員だけが見られます':'';var l=optList(t);return l.length?'オプション：'+l.map(function(x){return x.l.replace(/（.*）/,'')+' '+yen(optPrice(t,x.k))}).join(' / ')+'（オプションの合計は'+yen(optCap(t))+'まで。それ以上は請求しません）':''}
+function menuNames(t){return t.menus.map(function(k){return menus[k].label+' '+yen(price(t,k))}).join(' / ')}
+
+function allowedTabs(){
+  if(state.admin)return tabs;
+  var ok=state.role==='ther'?['guide','pro','rooms','sim','safety']:['guide','find','msg','book','plan','safety'];
+  return tabs.filter(function(t){return ok.indexOf(t[0])>-1}).sort(function(a,b){return ok.indexOf(a[0])-ok.indexOf(b[0])})
+}
+function regOk(){var g=state.signup;return !!(g.role&&g.agree==='yes'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.email))}
+function landing(){
+  var g=state.signup,th=g.role==='ther';
+  var h='<h2>はじめに</h2><p class="muted">ご利用には、会員登録が必要です。使い方とルールをご確認のうえ、同意してください。</p>';
+  h+='<div class="sum"><b>1. ご利用の立場</b><label class="check"><input type="radio" name="regrole" value="cust"'+(g.role==='cust'?' checked':'')+'><span>お客さんとして使う</span></label><label class="check"><input type="radio" name="regrole" value="ther"'+(th?' checked':'')+'><span>セラピストとして使う</span></label></div>';
+  h+='<div class="banner"><b>2. 使い方とルール（要点）</b><ul class="rules"><li>性的な行為や要求があったときは、施術を中断します。その場合、料金は返金しません</li><li>連絡先の交換、スカウト、録音・撮影、個人的な質問は、できません</li><li>セラピストは、お客さんに示した金額以外は受け取りません。お客さんも、示された金額以外は払いません</li><li>貴重品は、お客さんもセラピストも、貴重品袋を用意して、ご自身で管理します</li><li>はじめに、本人確認（身分証の提出）が必要です。確認の画像は、退会後1週間以内に削除します</li><li>'+(th?'予約を承認するたびに、システム使用料として550円を、カードでお支払いいただきます（登録後の最初の1か月は無料。前払いはありません）。紹介のクレジットは、Relamatchの中だけで使えます。現金にはできません':'本人確認が済んだ日から7日間は、無料でお試しできます。そのあとは、スタンダードかプレミアムを選びます。施術の合計金額から、スタンダード15%・プレミアム10%と、予約が確定するごとに550円（税込）を、システム使用料として、カードでお支払いいただきます（お試し中は無料）')+'</li></ul><div class="muted">'+(th?'<a href="terms-therapist.html" target="_blank" rel="noopener">セラピスト利用規約</a>・<a href="contract.html" target="_blank" rel="noopener">業務委託契約書</a>':'<a href="terms.html" target="_blank" rel="noopener">利用規約</a>')+'・<a href="privacy.html" target="_blank" rel="noopener">プライバシー</a>・<a href="tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a></div></div>';
+  h+='<div class="sum"><b>3. 同意</b><label class="check"><input type="radio" name="regagr" value="yes"'+(g.agree==='yes'?' checked':'')+'><span>使い方とルール、規約に同意します</span></label><label class="check"><input type="radio" name="regagr" value="no"'+(g.agree==='no'?' checked':'')+'><span>同意しません</span></label>'+(g.agree==='no'?'<div class="note" style="margin:6px 0 0">同意いただけない場合は、ご利用できません。</div>':'')+'</div>';
+  h+='<div class="sum"><b>4. メールアドレス</b><label>メールアドレス<input id="regEmail" type="email" inputmode="email" autocomplete="email" maxlength="80" value="'+q(g.email)+'" placeholder="例：name@example.com"></label><div class="muted">確認のメールを送ります。メールのリンクを開くと、登録が進みます。</div><div class="row"><button class="btn" data-regsend="1"'+(regOk()?'':' disabled')+'>会員登録のメールを送る</button></div></div>';
+  if(g.step>=1)h+='<div class="sum"><b>5. お支払い（Stripe）</b><div class="note" style="margin:0">'+q(g.email)+' に、確認のメールを送りました（デモです。実際には送りません）。</div><div class="muted">'+(th?'カードを登録します。登録だけでは、請求しません。予約を承認するたびに、システム使用料として550円を、カードでお支払いいただきます。':'カードを登録します。本人確認が済んでから7日間のお試しのあいだは、請求しません。お試しのあとにプランを選んだとき、お支払いが始まります。')+'<br>カード番号は、決済会社のStripeが管理します。Relamatchは、保存しません。</div><div class="row"><button class="btn" data-regpay="1">メールを確認して、カードを登録する（Stripe・デモ）</button></div></div>';
+  return h}
+document.addEventListener('change',function(e){var t=e.target;if(t.name==='regrole'){state.signup.role=t.value;render()}else if(t.name==='regagr'){state.signup.agree=t.value;render()}});
+document.addEventListener('input',function(e){if(e.target.id==='regEmail'){state.signup.email=e.target.value.trim();var bt=document.querySelector('[data-regsend]');if(bt)bt.disabled=!regOk()}});
+function renderTabs(){
+  if(!state.reg&&!state.admin){$('tabs').innerHTML='';return}
+  $('tabs').innerHTML=allowedTabs().map(function(t){return '<button role="tab" aria-selected="'+(state.tab===t[0])+'" data-tab="'+t[0]+'">'+t[1]+(t[0]==='book'&&state.bookings.length?' ('+state.bookings.length+')':'')+(t[0]==='pro'&&pending()?' ('+pending()+')':'')+'</button>'}).join('')+((state.admin||STRICT)?'':'<button class="btn ghost" data-role="none" style="margin-left:auto">'+(state.role==='ther'?'お客さんの画面へ':'セラピストの画面へ')+'</button>');
+}
+function nowMin(){var x=state.now.h;if(x)return hourOf(x)*60;var d=new Date();return d.getHours()*60+d.getMinutes()}
+var PAGE_T0=Date.now();
+function nowActive(t){return !!t.nowOn&&(Date.now()-(t.nowSince||PAGE_T0))<10800000}
+function nowList(){
+  var a=state.now.area,res=[];if(!a)return res;
+  therapists.forEach(function(t){
+    if(!recvOk(t)||hidNew(t)||ngHid(t)||gHid(t))return;
+    if(!nowActive(t))return;
+    var dist=km(t.nowAt||t.home||t.area,a);if(dist>20&&!farOk(t))return;
+    var arr=Math.round(dist/30*60)+15,nm=nowMin(),tk=keyOf(-1);
+    var sl=openSlots(t,tk).filter(function(x){return NIGHT.indexOf(x)<0&&hourOf(x)*60>=nm+arr});
+    if(!sl.length)return;
+    res.push({t:t,dist:dist,arr:arr,slot:sl[0]});
+  });
+  res.sort(function(x,y){return x.arr-y.arr||hourOf(x.slot)-hourOf(y.slot)});return res;
+}
+function nowSec(){
+  var n=state.now,h='<div class="banner"><span class="tag warn">今から</span><h2 style="margin:6px 0 4px">今から呼ぶ</h2><p style="margin:0">いまいる場所のエリアを選ぶと、今日これから来られるセラピストが出ます。近い順です。</p></div>';
+  h+='<div class="filters"><label>いまの場所（エリア）<select id="nowArea"><option value="">選んでください</option>'+areaOpts(n.area)+'</select></label><label>デモ：いまの時刻<select id="nowH"><option value="">実際の時刻</option>'+['10:00','12:00','14:00','16:00','18:00','20:00'].map(function(x){return '<option value="'+x+'"'+(n.h===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><div style="align-self:flex-end"><button class="btn" data-nowgo="1"'+(n.area?'':' disabled')+'>今から呼ぶ</button></div></div>';
+  if(n.open&&n.area){var l=nowList();
+    h+='<h3 style="margin:14px 0 6px">いま呼べるセラピスト（'+l.length+'人）</h3>';
+    h+=l.length?'<div class="grid">'+l.map(function(r){var t=r.t;return '<article class="card"><div class="row"><div class="avatar">'+t.name[0]+'</div><div><h3>'+t.name+'</h3><span class="muted">いま '+(t.nowAt||t.area)+' 付近・'+t.age+'歳</span></div></div><div class="row"><span class="tag ok">本人確認済</span><span class="tag warn">到着の目安 約'+r.arr+'分</span><span class="tag">最短 '+r.slot+'〜</span></div><div class="muted">'+menuNames(t)+'</div><div class="muted">'+(t.reviews?'評価 '+t.rating+'（'+t.reviews+'件）':'評価はまだありません')+'</div><div class="row" style="margin-top:auto"><button class="btn" data-nowpick="'+t.id+'|'+r.slot+'">このセラピストを呼ぶ</button></div></article>'}).join('')+'</div><div class="muted">到着の目安は、距離から計算した概算です。渋滞などで変わります。セラピストが承認すると、確定します。</div>':'<p class="muted">いまの時刻で、これから来られるセラピストはいません。時間を置くか、日にちを選んで予約してください。深夜の枠は、ここには出ません。</p>';
+  }
+  return h}
+function minPrice(t){var ks=state.menu?(t.menus.indexOf(state.menu)>-1?[state.menu]:[]):t.menus;return ks.length?Math.min.apply(null,ks.map(function(k){return price(t,k)})):Infinity}
+function find(){
+  var list=therapists.filter(function(t){
+    var ok=(!state.area||t.area===state.area)&&(!state.menu||t.menus.indexOf(state.menu)>-1);
+    if(state.age){var r=state.age.split('-');ok=ok&&t.age>=Number(r[0])&&t.age<=Number(r[1])}
+    if(state.favOnly)ok=ok&&state.favs.indexOf(t.id)>-1;
+    if(state.budget)ok=ok&&minPrice(t)<=Number(state.budget);
+    if(hidNew(t)||ngHid(t)||gHid(t))ok=false;
+    return ok});
+  if(state.sort==='low')list.sort(function(a,b){return minPrice(a)-minPrice(b)});else if(state.sort==='high')list.sort(function(a,b){return minPrice(b)-minPrice(a)});else if(state.sort==='rate')list.sort(function(a,b){return (b.rating||0)-(a.rating||0)});
+  var h='<h2>セラピストを探す</h2><p class="muted">本人確認と年齢確認が済んだセラピストだけが掲載されます。表示は試作用のサンプルです。登録から30日以内の新人は、プレミアムの方だけに表示されます。</p>'+newTease();
+  h+=nowSec()+'<h2>日にちを選んで探す</h2>';
+  h+='<div class="filters"><label>エリア<select id="fArea"><option value="">すべて</option>'+areaOpts(state.area)+'</select></label>';
+  h+='<label>年齢<select id="fAge">'+[['','すべて'],['20-24','20〜24歳'],['25-29','25〜29歳'],['30-39','30代'],['40-99','40歳以上']].map(function(a){return '<option value="'+a[0]+'"'+(state.age===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select></label>';
+  h+='<label>予算（施術料の上限）<select id="fBud">'+[['','指定なし'],['6000','〜6,000円'],['8000','〜8,000円'],['10000','〜10,000円'],['12000','〜12,000円'],['15000','〜15,000円'],['20000','〜20,000円'],['25000','〜25,000円']].map(function(a){return '<option value="'+a[0]+'"'+((state.budget||'')===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select></label>';
+  h+='<label>並び順<select id="fSort">'+[['','おすすめ'],['low','料金の安い順'],['high','料金の高い順'],['rate','評価の高い順']].map(function(a){return '<option value="'+a[0]+'"'+((state.sort||'')===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select></label>';
+  h+='<label class="check" style="align-self:flex-end;padding-bottom:8px"><input type="checkbox" id="fFav"'+(state.favOnly?' checked':'')+'><span>お気に入りだけ</span></label>';
+  h+='<label>メニュー<select id="fMenu"><option value="">すべて</option>'+Object.keys(menus).map(function(k){return '<option value="'+k+'"'+(state.menu===k?' selected':'')+'>'+menus[k].label+'</option>'}).join('')+'</select></label></div>';
+  h+='<div class="grid">'+list.map(function(t){
+    return '<article class="card">'+strip(t)+'<div class="row"><div class="avatar">'+t.name[0]+'</div><div><h3>'+t.name+'</h3><span class="muted">'+t.area+'エリア・経験'+t.years+'年・'+t.age+'歳</span></div></div>'+
+    '<div class="row"><span class="tag ok">本人確認済</span><span class="tag ok">年齢確認済</span>'+gTag(t)+(t.joined<=30?'<span class="tag warn">新人</span>':'')+'<span class="tag">'+(farOk(t)?'遠方OK':'遠方不可')+'</span><span class="tag">'+(extOk(t)?'延長OK':'延長不可')+'</span></div>'+
+    '<p style="margin:0">'+t.note+'</p><div class="muted">'+menuNames(t)+'</div>'+(!recvOk(t)?'<div class="note" style="margin:0">いま予約を受け付けていません</div>':'')+(optLine(t)?'<div class="muted">'+optLine(t)+'</div>':'')+'<div class="muted">施術場所：許可確認済みの物件</div><div class="muted">受け入れ時間：'+hoursText(t)+'</div><div class="muted">次の空き：'+nextOpen(t)+'</div>'+favRow(t)+revBox(t)+
+    '<div class="row" style="justify-content:space-between;margin-top:auto"><span class="muted">'+(t.reviews?'評価 '+t.rating+'（'+t.reviews+'件）':'評価はまだありません')+'</span>'+pickBtn(t)+'</div></article>'}).join('')+'</div>';
+  if(!list.length)h+='<p class="muted">条件に合うセラピストがいません。予算や条件を変えてください。</p>';
+  return h;
+}
+var placeTypes={hotel:'ホテル（フロントのある一般のホテル）',space:'レンタルスペース・貸し会議室',any:'セラピストにおまかせ'};
+var FAR='遠方・その他（相談）';
+var statusText={consult:'出張費を相談中',quoted:'見積が届いています',pending:'承認待ち',approved:'承認済み',in:'施術中',done:'完了',declined:'見送り'};
+var BAD=/ラブホ|レジャーホテル|ファッションホテル|自宅|自分の家|私の家|おうち|うち/;
+function pending(){return state.bookings.filter(function(b){return b.status==='pending'||b.status==='consult'}).length}
+function q(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function steps(b){
+  var names=['リクエスト','承認','場所の確定','施術','完了'];
+  var cur={consult:0,quoted:1,pending:0,approved:2,in:3,done:4,declined:0}[b.status];
+  return '<div class="steps">'+names.map(function(n,i){return '<span class="step'+(i<=cur?' on':'')+(i===cur?' cur':'')+'">'+n+'</span>'}).join('')+'</div>';
+}
+function book(){
+  var s=state.sel,t=therapists.filter(function(x){return x.id===s.t})[0];
+  var h=offerCust()+(owed()>0?'<div class="note"><b>お支払いが済んでいない分が '+yen(owed())+' あります。</b><br>キャンセルにともなう場所代などの不足分です。お支払いが済むまで、新しい予約はできません。<div class="row"><button class="btn" data-payowed="1">不足分を支払う（デモ）</button></div></div>':'')+'<h2>予約リクエスト</h2>';
+  if(!t){h+='<p class="muted">先に「探す」からセラピストを選んでください。</p><button class="btn" data-tab="find">探す へ</button>'}
+  else{
+    if(t.menus.indexOf(s.m)<0)s.m=t.menus[0];
+    if(!openSlots(t,keyOf(s.d)).length){var fd=[0,1,2,3,4,5,6].filter(function(i){return openSlots(t,keyOf(i)).length})[0];if(fd!==undefined)s.d=fd}
+    var os=openSlots(t,keyOf(s.d));if(os.indexOf(s.s)<0&&os.length)s.s=os[0];
+    var pa=s.pa||t.area,far=(km(t.home||t.area,pa)>20),night=NIGHT.indexOf(s.s)>-1,cons=far||night,blocked=(far&&!farOk(t)),travel=cons?0:(pa===t.area?travelOf(t).same:travelOf(t).other),m=menus[s.m],ex=extOk(t)?(s.ext||0):0,exfee=ex/30*extFee(t),osum=optSum(t,s.opts),pr=price(t,s.m)+exfee+osum,fee=Math.max(0,Math.round(pr*rate())-state.ref.coupon),total=pr+travel+fee;
+    h+='<div class="form"><div class="full"><b>'+t.name+'</b> <span class="muted">'+t.area+'エリア</span></div>';
+    h+='<div class="full"><span class="muted">メニュー</span><div class="chips">'+t.menus.map(function(k){return '<button class="chip" aria-pressed="'+(s.m===k)+'" data-menu="'+k+'">'+menus[k].label+'（'+yen(price(t,k))+'）</button>'}).join('')+'</div></div>';
+    h+='<div class="full"><span class="muted">延長</span>'+(extOk(t)?'<div class="chips">'+[0,30,60].map(function(x){return '<button class="chip" aria-pressed="'+((s.ext||0)===x)+'" data-ext="'+x+'">'+(x?x+'分（+'+yen(x/30*extFee(t))+'）':'なし')+'</button>'}).join('')+'</div>':'<div class="muted">このセラピストは延長を受け付けていません。</div>')+'</div>';
+    h+=(state.plan!=='top'&&optList(t).length?'<div class="full"><span class="muted">オプション</span><div class="note" style="margin:0">ヘッドスパなどのオプションは、プレミアム会員だけが見られます。<div class="row"><button class="btn ghost" data-tab="plan">プレミアムを見る</button></div></div></div>':'')+(state.plan==='top'&&optList(t).length?'<div class="full"><span class="muted">オプション（合計'+yen(optCap(t))+'まで。それ以上は請求しません）</span><div class="chips">'+optList(t).map(function(x){var on=(s.opts||[]).indexOf(x.k)>-1;return '<button class="chip" aria-pressed="'+on+'" data-opt="'+x.k+'"'+((!on&&osum+optPrice(t,x.k)>optCap(t))?' disabled':'')+'>'+x.l+'（+'+yen(optPrice(t,x.k))+'）</button>'}).join('')+'</div></div>':'');
+    h+='<div class="full"><span class="muted">日にち</span><div class="chips">'+(s.d===-1?[-1,0,1,2,3,4,5,6]:[0,1,2,3,4,5,6]).map(function(i){var oo=openSlots(t,keyOf(i)).length;return '<button class="chip" aria-pressed="'+(s.d===i)+'" data-day="'+i+'"'+(oo?'':' disabled')+'>'+dateLabel(i)+(oo?'':'（休）')+'</button>'}).join('')+'</div></div>';
+    h+='<div class="full"><span class="muted">開始時間</span><div class="chips">'+slots.map(function(x){return '<button class="chip" aria-pressed="'+(s.s===x)+'" data-slot="'+x+'"'+(os.indexOf(x)>-1?'':' disabled')+'>'+x+(NIGHT.indexOf(x)>-1?'（深夜）':'')+'</button>'}).join('')+'</div></div>';
+    h+='<div class="full"><span class="muted">施術する場所</span><div class="chips">'+Object.keys(placeTypes).map(function(k){return '<button class="chip" aria-pressed="'+(s.p===k)+'" data-ptype="'+k+'">'+placeTypes[k]+'</button>'}).join('')+'</div></div>';
+    h+='<label class="full">場所のエリア<select id="bArea">'+areaOpts(pa)+'</select></label>';
+    h+='<label class="full">場所の希望（駅名・ホテル名など）<input id="bPlace" maxlength="60" value="'+q(s.pn)+'" placeholder="例：渋谷駅周辺のビジネスホテル"></label>';
+    if(cons)h+='<label class="full">相談内容（希望の場所・時間・移動手段など）<textarea id="bMsg" rows="3" maxlength="200" placeholder="例：○○市のホテルまで来てほしい。夜に終わる予定です">'+esc(s.msg||'')+'</textarea></label>';
+    h+='<div class="note full" style="margin:0">自宅とラブホテルは利用できません。最終的な場所は、セラピストが承認するときに確定します。出張費は、セラピストの拠点エリアから場所までの距離で決まります。</div></div>';
+    if(blocked)h+='<div class="note" style="margin:14px 0 0">'+esc(t.name)+'さんは、遠方（自宅の最寄り駅から20km以上）の出張を受け付けていません。近いエリアを選ぶか、ほかのセラピストを探してください。</div>';
+    else if(cons)h+=estBox(t,pa,s);
+    h+='<div class="sum" style="margin-top:14px"><div><span>施術料</span><span class="price">'+yen(pr-exfee-osum)+'</span></div>'+(osum?'<div><span>オプション</span><span class="price">'+yen(osum)+'</span></div>':'')+(ex?'<div><span>延長（'+ex+'分）</span><span class="price">'+yen(exfee)+'</span></div>':'')+'<div><span>出張費（'+(far?'遠方':night?'深夜':pa===t.area?'同じエリア':'ほかのエリア')+'）</span><span class="price">'+(cons?'要相談':yen(travel))+'</span></div><div><span>システム使用料（施術の合計金額の'+Math.round(rate()*100)+'%）</span><span class="price">'+yen(fee)+'</span></div><div><span>システム使用料（予約が確定したとき・固定）</span><span class="price">'+(trialOn()?'お試し中は無料':yen(550))+'</span></div><div class="total"><b>合計'+(cons?'（出張費を除く）':'')+'</b><b class="price">'+yen(total)+'</b></div></div>';
+    h+=cnSec()+(state.ref.coupon?'<div class="note" style="margin:0 0 10px">紹介の特典として、システム使用料から '+yen(state.ref.coupon)+' 引きます。</div>':'')+'<label>お支払い方法の登録（デモ）<select id="bPay"><option value="">選んでください</option><option value="paypay"'+(state.payReg==='paypay'?' selected':'')+'>PayPay</option><option value="card"'+(state.payReg==='card'?' selected':'')+'>クレジットカード</option></select></label><div class="muted">予約のときは請求しません。システム使用料と、キャンセル料の請求にだけ使います。施術料・出張費・オプション・場所代は、当日セラピストに直接お支払いください。</div>'+cancelPol({tid:s.t})+''+agrList('c',CAGR,s.agrs);
+    h+=(state.me.kyc==='ok'?'':'<div class="note" style="margin-top:12px">予約リクエストを送る前に、本人確認（身分証の提出）が必要です。<div class="row" style="margin-top:8px"><button class="btn" data-tab="plan">本人確認へ進む</button></div></div>')+'<div class="row" style="margin-top:12px"><button class="btn" id="bSend"'+((s.agree&&!blocked&&state.payReg&&state.me.kyc==='ok')?'':' disabled')+'>'+(cons?'出張費・交通費を相談する':'予約リクエストを送る')+'</button></div>';
+  }
+  if(state.bookings.length){
+    h+='<h2>あなたの予約</h2><div class="grid">'+state.bookings.map(function(b,i){
+      var c='<article class="card"><div class="row" style="justify-content:space-between"><h3>'+b.t+'</h3><span class="tag '+(b.status==='declined'?'':(b.status==='pending'||b.status==='consult'||b.status==='quoted'?'warn':'ok'))+'">'+statusText[b.status]+'</span></div>'+steps(b)+
+        '<div>'+b.date+' '+b.slot+'</div><div class="muted">'+b.m+'・'+yen(b.total)+(b.status==='consult'?'（出張費を除く）':'（出張費 '+yen(b.travel)+(b.venue?'・場所代 '+yen(b.venue):'')+'を含む）')+'</div>'+(b.status==='consult'?'':'<div class="muted">当日、セラピストに直接お支払い：'+yen(b.price+b.travel+(b.venue||0))+'<br>アプリへのシステム使用料：'+(trialOn()?'お試し中のため無料':'施術の合計金額の'+Math.round(rate()*100)+'%（'+yen(b.sf!=null?b.sf:Math.round(b.price*rate()))+'）と、予約確定の固定分'+yen(550))+'（予約が確定したとき、登録のカードに請求）</div>');
+      if(b.status==='pending')c+='<div class="muted">セラピストの返事を待っています。レンタルサロンなどを使う場合は、場所代の相談が来ることがあります。承諾するまで確定しません。</div>'+cancelPol(b)+'<button class="btn ghost" data-cancel="'+i+'">キャンセル（無料）</button>';
+      if(b.status==='consult')c+='<div class="muted">遠方または深夜のため、セラピストが出張費・交通費を提示します。返事をお待ちください。</div>'+estHtml(b)+'<div class="muted">相談内容：'+esc(b.msg||'なし')+'</div><button class="btn ghost" data-cancel="'+i+'">キャンセル（無料）</button>';
+      if(b.status==='quoted')c+='<div class="note" style="margin:0"><b>'+(b.venue?'場所代の相談が届いています':'提示された出張費 '+yen(b.travel))+'</b><br>出張費 '+yen(b.travel)+(b.venue?'<br>場所代（お客さんの負担分） '+yen(b.venue)+(b.vsh==='half'?'（実費 '+yen(b.vfull)+' の折半）':'')+'・'+(b.vpay==='pre'?'前払い':'当日に直接お支払い')+(b.vreason?'<br><span class="muted">'+b.vreason+'</span>':''):'')+'<br>合計 '+yen(b.total)+'<br>場所：'+esc(b.addr)+'</div><div class="row"><button class="btn" data-accept="'+i+'">'+(b.venue&&b.vpay==='pre'?'承諾して場所代 '+yen(b.venue)+' を前払い':'承諾して確定')+'</button><button class="btn ghost" data-refuse="'+i+'">辞退する</button></div>';
+      if(b.status==='approved')c+='<div class="note" style="margin:0"><b>確定した場所</b><br>'+esc(b.addr)+(b.venuePaid?'<br>場所代 '+yen(b.venue)+'：前払い済み':(b.venue?'<br>場所代 '+yen(b.venue)+'：当日、セラピストに直接お支払い':''))+'</div>'+calBtns(b,i,false)+'<details><summary>キャンセルする</summary>'+cancelPol(b)+'<label>いつキャンセルしますか（デモ）<select id="cw'+i+'"><option value="early">前日まで</option><option value="same">当日</option><option value="noshow">連絡なし（無断）</option></select></label><button class="btn danger" data-ccancel="'+i+'">キャンセルする</button></details>'+'<div class="row"><button class="btn" data-checkin="'+i+'">入室しました</button><button class="btn ghost" data-msg="1">セラピストに連絡</button></div><button class="btn danger" data-report="1">緊急連絡・通報</button>';
+      if(b.status==='in')c+='<div class="muted">施術中です。困ったことがあれば通報できます。</div><div class="row"><button class="btn" data-done="'+i+'">施術が終わりました</button><button class="btn danger" data-report="1">緊急連絡・通報</button></div>';
+      if(b.status==='done')c+=b.reviewed?'<div class="muted">レビューを送りました：'+'★'.repeat(b.rating)+'</div>':'<div class="muted">ご利用ありがとうございました。評価とコメントをお願いします。</div><div class="chips">'+[1,2,3,4,5].map(function(n){return '<button class="chip" aria-pressed="'+(b.rating===n)+'" data-rate="'+i+':'+n+'">★'+n+'</button>'}).join('')+'</div><label>コメント<textarea id="rv'+i+'" rows="2" maxlength="150"></textarea></label><button class="btn" data-rvsend="'+i+'"'+(b.rating?'':' disabled')+'>レビューを送る</button>';
+      if(b.status==='done'&&state.surveys.some(function(x){return x.auto===svKey(b)&&x.st==='open'}))c+='<div class="note" style="margin:0">セラピストから施術後アンケートが届いています。</div><button class="btn" data-tab="msg">アンケートに答える</button>';
+      if(b.status==='declined')c+='<div class="muted">見送り理由：'+esc(b.reason)+'</div>'+cancelInfo(b,false)+'<button class="btn ghost" data-tab="find">ほかのセラピストを探す</button>';
+      return c+'</article>'}).join('')+'</div>';
+  }
+  return h;
+}
+var AREAS=[['札幌','北海道・東北',43.0687,141.3508],['仙台','北海道・東北',38.2601,140.8824],
+['東京','関東',35.6812,139.7671],['渋谷','関東',35.6580,139.7016],['新宿','関東',35.6896,139.7006],['池袋','関東',35.7295,139.7109],['上野','関東',35.7138,139.7774],['横浜','関東',35.4658,139.6224],['川崎','関東',35.5308,139.6970],['大宮','関東',35.9064,139.6240],['千葉','関東',35.6130,140.1133],['立川','関東',35.6980,139.4137],['柏','関東',35.8620,139.9710],
+['新潟','中部',37.9122,139.0617],['金沢','中部',36.5780,136.6480],['静岡','中部',34.9717,138.3889],['名古屋','中部',35.1709,136.8815],
+['京都','近畿',34.9858,135.7588],['梅田','近畿',34.7055,135.4983],['難波','近畿',34.6659,135.5013],['神戸','近畿',34.6913,135.1955],
+['岡山','中国・四国',34.6665,133.9187],['広島','中国・四国',34.3977,132.4753],['高松','中国・四国',34.3505,134.0469],['松山','中国・四国',33.8392,132.7650],
+['博多','九州・沖縄',33.5897,130.4207],['熊本','九州・沖縄',32.7898,130.6881],['鹿児島','九州・沖縄',31.5833,130.5416],['那覇','九州・沖縄',26.2124,127.6809]];
+var ST={};AREAS.forEach(function(a){ST[a[0]]=[a[2],a[3]]});
+function areaOpts(sel){
+  var rs=[];AREAS.forEach(function(a){if(rs.indexOf(a[1])<0)rs.push(a[1])});
+  return rs.map(function(r){return '<optgroup label="'+r+'">'+AREAS.filter(function(a){return a[1]===r}).map(function(a){return '<option'+(sel===a[0]?' selected':'')+'>'+a[0]+'</option>'}).join('')+'</optgroup>'}).join('');
+}
+function km(a,b){
+  var A=ST[a],B=ST[b];if(!A||!B||a===b)return 0;
+  var r=Math.PI/180,R=6371,dl=(B[0]-A[0])*r,dg=(B[1]-A[1])*r;
+  var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(A[0]*r)*Math.cos(B[0]*r)*Math.sin(dg/2)*Math.sin(dg/2);
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function rnd100(x){return Math.round(x/100)*100}
+function railFare(k){
+  var L=[[3,150],[6,170],[10,200],[15,240],[20,330],[25,420],[30,500],[35,590],[40,680],[50,850],[60,1000]];
+  for(var i=0;i<L.length;i++)if(k<=L[i][0])return L[i][1];
+  return 1000+Math.round(17*(k-60)/10)*10;
+}
+function est(from,to){
+  var d=Math.max(2,km(from,to));
+  if(d>120)return {tooFar:true};
+  var tx=500+Math.ceil(Math.max(0,d*1.35-1.096)/0.255)*100;
+  return {rail:railFare(d*1.2),taxi:tx,taxiN:Math.round(tx*1.2/100)*100};
+}
+function mkEst(t,pa,night,far){
+  var from=t.home||t.area,e=est(from,pa);
+  if(e.tooFar)return {from:from,to:pa,far:far,night:night,tooFar:true};
+  return {from:from,to:pa,far:far,night:night,railRT:e.rail*2,taxiRT:night?rnd100(e.taxiN*2):0};
+}
+function estBox(t,pa,s){
+  var night=NIGHT.indexOf(s.s)>-1,from=t.home||t.area,e=est(from,pa);
+  var h='<div class="note" style="margin:14px 0 0"><b>交通費の目安</b><br>'+(from===pa?'同じエリア（'+esc(pa)+'）の中の移動です':esc(from)+'から'+esc(pa)+'まで')+'（セラピストの自宅の最寄り駅から）<br>';
+  if(e.tooFar)h+='距離が長いため、目安は出せません。新幹線や飛行機を使うかどうかも含めて、セラピストと相談します。<br>';
+  else if(night)h+='深夜は電車がない時間があるため、タクシーの目安です。片道 約'+yen(rnd100(e.taxiN))+'、往復 約'+yen(rnd100(e.taxiN*2))+'（東京のタクシー料金で計算。深夜割増2割を含み、高速代・渋滞・待ち時間は含みません）<br>';
+  else h+='電車 片道 約'+yen(e.rail)+'、往復 約'+yen(e.rail*2)+'（目安です。実際の運賃とは異なることがあります）<br>';
+  return h+'実際の出張費・交通費は、セラピストと相談して決まります。</div>';
+}
+function estHtml(b){
+  var e=b.est;if(!e)return '';
+  if(e.tooFar)return '<div class="muted">'+esc(e.from)+'→'+esc(e.to)+'は距離が長いため、交通費の目安は出せません。</div>';
+  return '<div class="muted">目安：'+esc(e.from)+'→'+esc(e.to)+' '+(e.night?'深夜のタクシー 往復 約'+yen(e.taxiRT):'電車 往復 約'+yen(e.railRT))+'</div>';
+}
+function sug(b){var e=b.est;return (e&&!e.tooFar)?(e.night?e.taxiRT:e.railRT):''}
+function consLabel(b){var e=b.est||{};return ((e.night?'深夜':'')+(e.night&&e.far?'・':'')+(e.far?'遠方':''))||'出張費'}
+function pickBtn(t){return hidNew(t)?'<button class="btn" disabled>プレミアム先行中</button>':'<button class="btn" data-pick="'+t.id+'">予約する</button>'}
+function farOk(t){return t.farOk!==false}
+function hoursOf(t){return t.hours||[10,24]}
+function hl(h){return h<24?(h<10?'0':'')+h+':00':'翌'+(h-24)+':00'}
+function hourOf(x){return x==='00:00'?24:x==='03:00'?27:parseInt(x,10)}
+function inHours(t,x){var h=hourOf(x),r=hoursOf(t);return h>=r[0]&&h<=r[1]}
+function hoursText(t){var r=hoursOf(t);return hl(r[0])+'〜'+hl(r[1])}
+function hourOpts(sel){var o='';for(var h=6;h<=27;h++)o+='<option value="'+h+'"'+(h===sel?' selected':'')+'>'+hl(h)+'</option>';return o}
+function extOk(t){return t.extOk!==false}
+function extFee(t){return t.extFee!=null?t.extFee:4000}
+function revBox(t){
+  if(!state.openRev[t.id])return '';
+  if(state.plan!=='top')return '<div class="note" style="margin:0">口コミの内容は、プレミアム（'+yen(3980)+'）の会員だけが見られます。評価の平均と件数は、どなたでも見られます。</div>';
+  var l=state.reviews[t.id]||[];
+  return l.length?'<div style="display:grid;gap:6px">'+l.map(function(x){return '<div class="bubble" style="max-width:100%"><span class="muted">'+'★'.repeat(x.r)+'　'+x.d+'</span><div>'+esc(x.c)+'</div></div>'}).join('')+'</div>':'<div class="muted">まだ口コミはありません。</div>';
+}
+function reviewSec(){
+  var l=state.reviews.t1||[],avg=l.length?(l.reduce(function(a,x){return a+x.r},0)/l.length).toFixed(1):'-';
+  var h='<h2>お客さんからの評価・コメント</h2><div class="muted">平均 '+avg+'（'+l.length+'件）</div>';
+  h+=l.length?'<div class="chat">'+l.map(function(x){return '<div class="bubble"><span class="muted">'+'★'.repeat(x.r)+'　'+x.d+'</span><div>'+esc(x.c)+'</div></div>'}).join('')+'</div>':'<div class="muted" style="margin:8px 0">まだ評価はありません。</div>';
+  return h;
+}
+function pad(n){return (n<10?'0':'')+n}
+function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function keyOf(i){var d=new Date();d.setDate(d.getDate()+i+1);return fmt(d)}
+state.sched={};
+(function(){for(var i=-1;i<60;i++){var d=new Date();d.setDate(d.getDate()+i+1);var w=d.getDay();state.sched[fmt(d)]=w===0?[]:(w===6?['10:00','12:00','14:00','16:00']:['12:00','14:00','16:00','18:00','20:00'])}})();
+var _n=new Date();state.cal={y:_n.getFullYear(),m:_n.getMonth(),sel:keyOf(0)};
+function takenSlots(tid,k){return state.bookings.filter(function(b){return (b.tid||'t1')===tid&&b.dk===k&&b.status!=='declined'&&b.status!=='done'}).map(function(b){return b.slot})}
+function openSlots(t,k){
+  var base=slots.filter(function(x){return inHours(t,x)});
+  if(t.id==='t1'){var s0=state.sched[k]||[];base=base.filter(function(x){return s0.indexOf(x)>-1})}
+  var tk=takenSlots(t.id,k);
+  return base.filter(function(x){return tk.indexOf(x)<0});
+}
+function nextOpen(t){for(var i=0;i<14;i++){var os=openSlots(t,keyOf(i));if(os.length)return dateLabel(i)+' '+os[0]}return 'しばらく空きなし'}
+function calSec(){
+  var c=state.cal,t=therapists[0],y=c.y,m=c.m,first=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),today=fmt(new Date());
+  var h='<h2>出勤スケジュール</h2><p class="muted">日にちを選んで、出勤できる時間帯を押してください。ここで空いている時間だけが、お客さんの予約画面に出ます。</p>';
+  h+='<div class="row" style="justify-content:space-between;max-width:560px"><button class="btn ghost" data-calnav="-1">前の月</button><b>'+y+'年'+(m+1)+'月</b><button class="btn ghost" data-calnav="1">次の月</button></div>';
+  h+='<div class="cal">'+['日','月','火','水','木','金','土'].map(function(w){return '<div class="calh">'+w+'</div>'}).join('');
+  for(var i=0;i<first.getDay();i++)h+='<div></div>';
+  for(var d=1;d<=nd;d++){
+    var k=y+'-'+pad(m+1)+'-'+pad(d),o=(state.sched[k]||[]).length,tk=takenSlots('t1',k).length;
+    h+='<button class="calc'+(c.sel===k?' sel':'')+'" data-calday="'+k+'"'+(k<today?' disabled':'')+'><span>'+d+'</span><small>'+(o?'空'+o:'休')+(tk?' 予'+tk:'')+'</small></button>';
+  }
+  h+='</div>';
+  if(c.sel&&c.sel.slice(0,7)===y+'-'+pad(m+1)){
+    var cur=state.sched[c.sel]||[],tk2=takenSlots('t1',c.sel);
+    h+='<div class="card" style="max-width:560px"><b>'+c.sel.replace(/-/g,'/')+' の出勤時間</b><div class="chips">'+slots.map(function(x){
+      var tkn=tk2.indexOf(x)>-1;
+      return '<button class="chip" aria-pressed="'+(cur.indexOf(x)>-1)+'" data-sched="'+x+'"'+(tkn||!inHours(t,x)?' disabled':'')+'>'+x+(tkn?'（予約あり）':'')+'</button>'}).join('')+'</div>';
+    h+='<div class="muted">受け入れ時間（'+hoursText(t)+'）の外は選べません。</div><div class="row"><button class="btn ghost" data-schedall="1">受け入れ時間すべて空き</button><button class="btn ghost" data-schedoff="1">休みにする</button><button class="btn ghost" data-schedwk="1">この曜日を今月すべてに反映</button></div></div>';
+  }
+  return h;
+}
+var MIN={body:60,oil:90,head:45,aroma120:120};
+function startOf(b){var q=b.dk.split('-');return new Date(+q[0],+q[1]-1,+q[2],hourOf(b.slot),0,0)}
+function endOf(b){return new Date(startOf(b).getTime()+(b.mins||90)*60000)}
+function fl(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'}
+function evTitle(b,pro){return 'Relamatch 施術（'+(pro?'Kさん':b.t)+'）'}
+function gcalUrl(b,pro){
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(evTitle(b,pro))+'&dates='+fl(startOf(b))+'/'+fl(endOf(b))+'&details='+encodeURIComponent(b.m+'（Relamatchの予約）')+'&location='+encodeURIComponent(b.addr||'')+'&ctz=Asia%2FTokyo';
+}
+function buildIcs(b,pro){
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Relamatch//JP','BEGIN:VEVENT','UID:'+(b.dk||'x')+'-'+b.slot+'-'+(b.tid||'t1')+'@relamatch','DTSTART;TZID=Asia/Tokyo:'+fl(startOf(b)),'DTEND;TZID=Asia/Tokyo:'+fl(endOf(b)),'SUMMARY:'+evTitle(b,pro),'LOCATION:'+(b.addr||''),'DESCRIPTION:'+b.m,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function calBtns(b,i,pro){
+  if(!b.dk)return '';
+  return '<div class="row"><a class="btn ghost" href="'+gcalUrl(b,pro)+'" target="_blank" rel="noopener">Googleカレンダーに追加</a><button class="btn ghost" data-ics="'+i+(pro?'p':'')+'">予定をコピー（.ics）</button></div>';
+}
+function parseIcs(txt){
+  var ev=[],cur=null;
+  txt.replace(/\r/g,'').replace(/\n[ \t]/g,'').split('\n').forEach(function(l){
+    if(l==='BEGIN:VEVENT')cur={};
+    else if(l==='END:VEVENT'){if(cur&&cur.s)ev.push(cur);cur=null}
+    else if(cur){
+      var m=/^(DTSTART|DTEND)([^:]*):(.+)$/.exec(l);
+      if(m){var r=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/.exec(m[3].trim());
+        if(r){var dt=r[7]?new Date(Date.UTC(+r[1],+r[2]-1,+r[3],+r[4]||0,+r[5]||0,+r[6]||0)):new Date(+r[1],+r[2]-1,+r[3],+r[4]||0,+r[5]||0,+r[6]||0);
+          if(m[1]==='DTSTART')cur.s=dt;else cur.e=dt}}
+    }
+  });
+  ev.forEach(function(x){if(!x.e)x.e=new Date(x.s.getTime()+3600000)});
+  return ev;
+}
+function applyBusy(ev){
+  var n=0;
+  Object.keys(state.sched).forEach(function(k){
+    var q=k.split('-');
+    state.sched[k]=state.sched[k].filter(function(x){
+      var st=new Date(+q[0],+q[1]-1,+q[2],hourOf(x),0,0),en=new Date(st.getTime()+90*60000);
+      var hit=ev.some(function(e){return st<e.e&&en>e.s});
+      if(hit)n++;return !hit;
+    });
+  });
+  return n;
+}
+function calLink(){
+  return '<div class="card" style="max-width:560px;margin-top:12px"><h3>カレンダーと連結</h3><p class="muted" style="margin:0">予約が確定すると、Googleカレンダーなどに予定を追加できます。普段使っているカレンダーの予定は、下に貼り付けると、重なる時間が休みになります。</p><label>カレンダーの予定（.icsの中身を貼り付け）<textarea id="calImp" rows="4" placeholder="BEGIN:VCALENDAR&#10;BEGIN:VEVENT&#10;DTSTART:20261024T130000&#10;DTEND:20261024T150000&#10;SUMMARY:通院&#10;END:VEVENT&#10;END:VCALENDAR"></textarea></label><div class="row"><button class="btn ghost" data-calimp="1">予定を取り込む</button></div><p class="muted" style="margin:0">Googleカレンダーなどと自動で同期するには、サーバーとの連携が必要です。この試作版では、手動の追加と取り込みだけができます。</p></div>';
+}
+var TPL={
+  pre:{name:'事前アンケート',q:[{k:'press',l:'圧の強さ',t:'choice',o:['弱め','普通','強め']},{k:'area',l:'気になる部位',t:'multi',o:['肩・首','背中','腰','足','頭']},{k:'avoid',l:'避けたいこと・アレルギー',t:'text'},{k:'note',l:'ひとこと',t:'text'}]},
+  post:{name:'施術後アンケート',q:[{k:'sat',l:'満足度',t:'choice',o:['とても満足','満足','ふつう','不満']},{k:'again',l:'また指名したいですか',t:'choice',o:['はい','いいえ','わからない']},{k:'note',l:'感想',t:'text'}]},
+  wish:{name:'当日のご要望',q:[{k:'scent',l:'香り',t:'choice',o:['アロマOK','無香料がよい']},{k:'talk',l:'会話',t:'choice',o:['話したい','静かに過ごしたい']},{k:'note',l:'そのほかのご要望',t:'text'}]},
+  ask:{name:'ご質問',q:[]}
+};
+function svKey(b){return (b.tid||'t1')+b.dk+b.slot}
+function bookedTids(){var r=[];state.bookings.forEach(function(b){var k=b.tid||'t1';if(b.status!=='declined'&&r.indexOf(k)<0)r.push(k)});return r}
+function svCard(sv,me){
+  var h='<article class="card"><div class="row" style="justify-content:space-between"><h3>'+esc(sv.title)+'</h3><span class="tag '+(sv.st==='open'?'warn':'ok')+'">'+(sv.st==='open'?'回答待ち':'回答済み')+'</span></div><div class="muted">'+(sv.from==='t'?'セラピスト':'お客さん')+'から'+(sv.from===me?'（あなたが送信）':'')+'</div>';
+  if(sv.st==='answered'){
+    h+=sv.q.map(function(q){var a=sv.a[q.k];return '<div><span class="muted">'+esc(q.l)+'</span><br>'+esc(Array.isArray(a)?a.join('、'):(a||'（回答なし）'))+'</div>'}).join('');
+    if(sv.priv&&sv.q.some(function(q){return q.safety&&sv.a[q.k]==='あった'}))h+='<div class="note">「あった」の回答を、運営に届けました。確認します。相手には知らせません。</div>'+ngBtn(me==='c'?'c:'+sv.tid:'t:'+sv.bi);
+  }else if(sv.to===me){
+    h+=sv.q.map(function(q){
+      var nm='sv'+sv.id+'_'+q.k;
+      if(q.t==='text')return '<label>'+esc(q.l)+(q.l.indexOf('100')>-1?'':'（100文字まで）')+'<textarea id="svt'+sv.id+'_'+q.k+'" rows="3" maxlength="100" oninput="this.nextElementSibling.textContent=this.value.length+\'/100\'"></textarea><span class="muted" style="text-align:right;display:block">0/100</span></label>';
+      return '<div><span class="muted">'+esc(q.l)+'</span>'+q.o.map(function(o){return '<label class="check"><input type="'+(q.t==='multi'?'checkbox':'radio')+'" name="'+nm+'" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>'}).join('')+'</div>';
+    }).join('')+'<button class="btn" data-svans="'+sv.id+'">回答を送る</button>';
+  }else h+='<div class="muted">返事を待っています。</div>';
+  return h+'</article>';
+}
+function svCust(){
+  var l=state.surveys.filter(function(x){return !x.priv||x.to==='c'}),h='<h2>アンケート</h2><p class="muted">予約のあるセラピストと、アンケートを送り合えます。</p>';
+  h+=l.length?'<div class="grid">'+l.map(function(sv){return svCard(sv,'c')}).join('')+'</div>':'<div class="muted">まだアンケートはありません。</div>';
+  var bt=bookedTids();
+  if(!bt.length)return h+'<div class="note">予約が入ると、そのセラピストにアンケートを送れます。</div>';
+  h+='<h3 style="margin:16px 0 8px">セラピストに送る</h3><div class="form"><label>送る相手<select id="svTo">'+bt.map(function(id){var t=therapists.filter(function(x){return x.id===id})[0];return '<option value="'+id+'">'+esc(t.name)+'</option>'}).join('')+'</select></label><label>種類<select id="svTpl"><option value="wish">当日のご要望</option><option value="ask">ご質問</option></select></label><label class="full">ご質問の内容（「ご質問」のとき）<textarea id="svQ" rows="2" maxlength="120"></textarea></label><div class="full"><button class="btn" data-svsend="c">アンケートを送る</button></div></div>';
+  return h;
+}
+function svPro(){
+  var has=state.bookings.some(function(b){return (b.tid||'t1')==='t1'&&b.status!=='declined'}),l=state.surveys.filter(function(x){return !x.priv||x.to==='t'});
+  var h='<h2>お客さんへのアンケート</h2><p class="muted">予約が入ったお客さんに、アンケートを送れます。お客さんからのアンケートへの回答も、ここでします。</p>';
+  h+=l.length?'<div class="grid">'+l.map(function(sv){return svCard(sv,'t')}).join('')+'</div>':'<div class="muted">まだアンケートはありません。</div>';
+  if(!has)return h+'<div class="note">予約が入ると、お客さんにアンケートを送れます。</div>';
+  h+='<h3 style="margin:16px 0 8px">お客さんに送る</h3><div class="form"><label>種類<select id="svTplP"><option value="pre">事前アンケート</option><option value="post">施術後アンケート</option><option value="ask">ご質問</option></select></label><label class="full">ご質問の内容（「ご質問」のとき）<textarea id="svQP" rows="2" maxlength="120"></textarea></label><div class="full"><button class="btn" data-svsend="t">アンケートを送る</button></div></div>';
+  return h;
+}
+var NG=['セックス','エッチ','えっち','ヌード','全裸','ヌキ','本番','挿入','フェラ','おっぱい','乳首','性器','オナ','エロ','変態','ちんこ','まんこ','ハメ','射精'];
+function chk(x,where){var m=checkText(x);if(m)state.flags.unshift({at:new Date(),where:where,text:String(x).slice(0,80),m:m});return m}
+function checkText(x){
+  var raw=String(x||'').normalize('NFKC').toLowerCase(),t=raw.replace(/[\s・._\-*~、。!?,​-‍]/g,'');
+  for(var i=0;i<NG.length;i++)if(t.indexOf(NG[i])>-1)return '卑猥な表現が含まれているため送れません。言い換えてください';
+  var MSG='メールアドレス・電話番号・SNSなどの連絡先の交換にあたる内容は送れません。アプリ内でやり取りしてください';
+  if(/@|＠|アットマーク|あっとまーく|\(at\)|\[at\]|メアド|めあど|メルアド|めるあど|メールアドレス|アドレス|ｅ?mail|メール|めーる|gmail|yahoo|ymail|hotmail|outlook|icloud|docomo|softbank|ezweb|nifty|proton/.test(t))return MSG;
+  if(/https?:|www\.|\.(com|net|org|jp|me|io|app|xyz|info|co)(\/|$)|\.(com|net|org|jp|io|xyz|info)\b/.test(raw))return MSG;
+  if(/line|ライン|らいん|インスタ|insta|twitter|ツイッター|ついった|tiktok|ティックトック|facebook|フェイスブック|telegram|テレグラム|kakao|カカオ|whatsapp|ワッツアップ|signal|discord|ディスコード|wechat|ウィーチャット|snapchat|スナチャ|ディーエム|連絡先|れんらくさき|電話|でんわ|ｑｒ|qrコード/.test(t)||/\bdm\b|\btel\b|\bx\.com|\bid\b/.test(raw))return MSG;
+  if(/\d{9,}/.test(t)||/\d[\d\s\-ー・.()（）]{8,}\d/.test(raw))return MSG;
+  return '';
+}
+function favRow(t){var f=state.favs.indexOf(t.id)>-1;return '<div class="row"><button class="btn ghost" data-fav="'+t.id+'" aria-pressed="'+f+'">'+(f?'お気に入り済み':'お気に入り')+'</button><button class="btn ghost" data-msgto="'+t.id+'">メッセージ</button><button class="btn ghost" data-rev="'+t.id+'" aria-pressed="'+(!!state.openRev[t.id])+'">口コミ</button>'+(state.ngAsk===('c:'+t.id)?'':'<button class="btn ghost" data-ngask="c:'+t.id+'">NGにする</button>')+'</div>'+(state.ngAsk===('c:'+t.id)?ngForm('c:'+t.id):'')}
+function bubbles(tid,me){
+  var l=state.msgs[tid]||[];
+  return l.length?'<div class="chat">'+l.map(function(m){return '<div class="bubble'+(m.f===me?' mine':'')+'"><span class="muted">'+(m.f==='c'?'お客さん':'セラピスト')+'</span><div>'+esc(m.x)+'</div></div>'}).join('')+'</div>':'<div class="muted" style="margin:12px 0">まだメッセージはありません。</div>';
+}
+function msgView(){
+  var t=therapists.filter(function(x){return x.id===state.chatT})[0]||therapists[0];
+  var h='<h2>メッセージ</h2><p class="muted">予約の前後で、セラピストに質問や相談を送れます。卑猥な言葉、メールアドレス・電話番号・SNSのIDなどの連絡先は書けません。アプリの外へ誘う内容は、通報できます。</p>';
+  h+='<label style="max-width:320px">送る相手<select id="mTo">'+therapists.map(function(x){return '<option value="'+x.id+'"'+(x.id===t.id?' selected':'')+'>'+esc(x.name)+'（'+x.area+'）</option>'}).join('')+'</select></label>';
+  h+=bubbles(t.id,'c');
+  h+='<label>メッセージ<textarea id="mText" rows="3" maxlength="200"></textarea></label><div class="row" style="margin-top:8px"><button class="btn" data-msend="1">送る</button></div>';
+  h+='<details style="margin-top:12px"><summary>このやり取りを通報する</summary><label>理由<select id="mrReason"><option>外で会おう・アプリの外で直接やり取りしようと誘われた</option><option>卑猥な内容・不快な内容を送られた</option><option>その他</option></select></label><div class="row"><button class="btn danger" data-mreport="1">運営に通報する</button></div><div class="muted">通報は運営が確認します。違反が確認されたときは、利用を停止します。</div></details>';
+  h+=svCust();
+  return h;
+}
+function proMsgSec(){
+  return '<h2>お客さんからのメッセージ</h2>'+bubbles('t1','t')+'<label>返信<textarea id="rText" rows="2" maxlength="200"></textarea></label><div class="row" style="margin-top:8px"><button class="btn" data-reply="1">返信する</button></div>';
+}
+function okProps(){return state.props.filter(function(p){return p.st==='ok'})}
+function propPick(i){
+  var l=okProps();
+  return l.length?'<label>施術する物件（許可確認済み）<select id="prop'+i+'">'+l.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'（'+p.area+'）</option>'}).join('')+'</select></label>':'<div class="note" style="margin:0">許可確認済みの物件がありません。上の「施術できる物件」から登録してください。</div>';
+}
+function propText(i){var el=$('prop'+i),p=state.props.filter(function(x){return String(x.id)===el.value})[0];return p?p.name+'（'+p.area+'）':''}
+function propSec(){
+  var h='<h3 style="margin:18px 0 8px">施術できる物件</h3><p class="muted">管理者から施術の許可を得て、運営が確認した物件だけで施術できます。確認が済むまでは、予約の承認で選べません。</p><div class="grid">';
+  h+=state.props.map(function(p){return '<div class="card"><div class="row" style="justify-content:space-between"><b>'+esc(p.name)+'</b><span class="tag '+(p.st==='ok'?'ok':'warn')+'">'+(p.st==='ok'?'運営確認済み':p.st==='ng'?'却下されました':'確認中')+'</span></div><div class="muted">'+p.area+'エリア</div><div class="muted">許可の確認：'+esc(p.by)+'</div><div class="row">'+(p.st==='pending'?'<button class="btn ghost" data-papprove="'+p.id+'">運営が確認（デモ）</button>':'')+'<button class="btn ghost" data-pdel="'+p.id+'">削除</button></div></div>'}).join('')+'</div>';
+  h+='<div class="form" style="margin-top:12px"><label>物件名<input id="ppName" maxlength="40"></label><label>エリア<select id="ppArea">'+areaOpts('')+'</select></label><label class="full">許可の確認方法（誰からどう許可をもらったか）<input id="ppBy" maxlength="80"></label>';
+  h+='<label class="check full"><input type="checkbox" id="ppOk"><span>物件の管理者から、施術の許可を得ています。</span></label><div class="full"><button class="btn" data-padd="1">物件を登録する</button></div></div>';
+  return h;
+}
+function strip(t){return (t.id==='t1'&&state.photos.length)?'<div class="strip">'+state.photos.map(function(u){return '<img src="'+u+'" alt="'+t.name+'の写真">'}).join('')+'</div>':''}
+function photoSec(){
+  var h='<h2>プロフィール写真</h2><p class="muted">ミサキさんとして表示しています（デモ）。最大5枚まで、お客さんが見る「探す」のカードに並びます。</p>';
+  h+='<div class="banner"><b>写真の掲載ルール</b><br>露出の多い写真、性的な表現を含む写真、他人の写真・転載画像は投稿できません。違反が確認された場合は、掲載の取り下げや利用停止になることがあります。</div>';
+  h+='<label style="max-width:420px">写真を選ぶ（複数選べます）<input type="file" id="phFile" accept="image/*" multiple></label>';
+  h+='<div class="thumbs">'+state.photos.map(function(u,i){return '<div class="thumb"><img src="'+u+'" alt="写真'+(i+1)+'"><button class="btn ghost" data-phdel="'+i+'">削除</button></div>'}).join('')+'</div>';
+  h+='<div class="muted">'+state.photos.length+' / 5枚。顔が分かる写真は、本人確認のあとに運営が確認してから掲載されます。露出の多い写真は掲載されません。</div>';
+  return h;
+}
+function loadImg(f){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){res({im:im,url:url})};
+    im.onerror=function(){URL.revokeObjectURL(url);rej()};
+    im.src=url;
+  });
+}
+function addPhotos(files,arr,max){
+  arr=arr||state.photos;max=max||5;
+  var room=max-arr.length;
+  if(room<=0){toast('写真は'+max+'枚までです');return}
+  var list=Array.prototype.slice.call(files,0,room),ok=0,ng=0,left=list.length;
+  if(!left)return;
+  function fin(){left--;if(left===0){
+    if(ng)toast(ng+'枚は読み込めませんでした。JPEGかPNGの写真を選んでください');
+    else if(files.length>room)toast(max+'枚までです。'+ok+'枚を追加しました');
+    else toast(ok+'枚を追加しました');
+    render()}}
+  list.forEach(function(f){
+    loadImg(f).then(function(o){
+      var k=Math.min(1,800/Math.max(o.im.width,o.im.height)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(o.im.width*k));c.height=Math.max(1,Math.round(o.im.height*k));
+      c.getContext('2d').drawImage(o.im,0,0,c.width,c.height);
+      arr.push(c.toDataURL('image/jpeg',0.82));URL.revokeObjectURL(o.url);ok++;fin();
+    }).catch(function(){ng++;fin()});
+  });
+}
+function profileSec(){
+  var t=therapists[0];
+  var h='<h2>プロフィール</h2><p class="muted">デモのため、ミサキさんのプロフィールを編集します。変えた内容は、お客さんが見る「探す」のカードと予約画面にすぐ反映されます。</p>';
+  h+='<div class="form"><label>表示名<input id="pfName" maxlength="12" value="'+q(t.name)+'"></label>';
+  h+='<label>あなたの性別<select id="pfGender"><option value="f"'+(t.gender==='f'?' selected':'')+'>女性</option><option value="m"'+(t.gender==='m'?' selected':'')+'>男性</option></select></label><label>お受けするお客さん<select id="pfAcc"><option value="any"'+(t.acc==='any'?' selected':'')+'>女性・男性どちらでも</option><option value="f"'+(t.acc==='f'?' selected':'')+'>女性のみ</option><option value="m"'+(t.acc==='m'?' selected':'')+'>男性のみ</option></select></label>';
+  h+='<label>活動エリア<select id="pfArea">'+areaOpts(t.area)+'</select></label>';
+  h+='<label>自宅の最寄りの主要駅（出張費の計算に使います）<select id="pfHome">'+areaOpts(t.home||t.area)+'</select></label>';
+  h+='<label>施術後アンケート<select id="pfAuto"><option value="1"'+(t.autoSurvey!==false?' selected':'')+'>施術が終わったら自動で送る</option><option value="0"'+(t.autoSurvey!==false?'':' selected')+'>自動では送らない</option></select></label>';
+  h+='<label>当日キャンセルのキャンセル料（施術料の%）<input type="number" id="pfCxSame" min="0" max="100" value="'+cxOf(t.id).same+'"></label><label>連絡なしのキャンセル料（施術料の%）<input type="number" id="pfCxNo" min="0" max="100" value="'+cxOf(t.id).no+'"></label><div class="muted full">場所代は、当日以降のキャンセルでは返金されません。前日までは無料です。</div>';
+  h+='<div class="full"><b>オプション</b><div class="muted">お客さんが追加で選べるメニューです。合計の上限を決めると、それ以上は請求しません。</div></div>';
+  OPTS.forEach(function(x){h+='<label class="check"><input type="checkbox" data-poptn="'+x.k+'"'+(optOn(t,x.k)?' checked':'')+'><span>'+x.l+'</span></label><label>'+x.l+'の料金（円）<input type="number" min="0" step="500" data-popt="'+x.k+'" value="'+optPrice(t,x.k)+'"></label>'});
+  h+='<label>オプションの合計の上限（円）<input type="number" id="pfOptCap" min="0" step="500" value="'+optCap(t)+'"></label><div class="muted full">お客さんには「オプションの合計は◯円まで」と表示されます。</div>';
+  h+='<label>延長<select id="pfExt"><option value="1"'+(extOk(t)?' selected':'')+'>受け入れる</option><option value="0"'+(extOk(t)?'':' selected')+'>受け入れない</option></select></label><label>延長料金（30分あたり・円）<input id="pfExtFee" type="number" min="0" step="500" value="'+extFee(t)+'"></label>';
+  h+='<label>遠方（20km以上）の出張<select id="pfFar"><option value="1"'+(farOk(t)?' selected':'')+'>受け入れる</option><option value="0"'+(farOk(t)?'':' selected')+'>受け入れない</option></select></label>';
+  h+='<label>受け入れ開始時間<select id="pfFrom">'+hourOpts(hoursOf(t)[0])+'</select></label><label>受け入れ終了時間（この時間の開始まで）<select id="pfTo">'+hourOpts(hoursOf(t)[1])+'</select></label>';
+  h+='<label>年齢<input id="pfAge" type="number" min="18" max="99" value="'+t.age+'"></label><label>経験年数<input id="pfYears" type="number" min="0" max="40" value="'+t.years+'"></label>';
+  h+='<label class="full">自己紹介<textarea id="pfNote" rows="3" maxlength="120">'+esc(t.note)+'</textarea></label></div>';
+  h+='<h3 style="margin:18px 0 8px">メニューと料金</h3><div class="grid">'+Object.keys(menus).map(function(k){
+    return '<div class="card"><label class="check"><input type="checkbox" data-pfmenu="'+k+'"'+(t.menus.indexOf(k)>-1?' checked':'')+'><span>'+menus[k].label+'</span></label><label>料金（円）<input type="number" step="500" min="0" max="25000" data-pfprice="'+k+'" value="'+price(t,k)+'"></label></div>'}).join('')+'</div>';
+  h+='<h3 style="margin:18px 0 8px">出張費</h3><div class="form"><label>同じエリア（円）<input id="pfTrSame" type="number" step="500" min="0" value="'+travelOf(t).same+'"></label><label>ほかのエリア（円）<input id="pfTrOther" type="number" step="500" min="0" value="'+travelOf(t).other+'"></label></div>';
+  h+=propSec();
+  h+=photoSec();
+  h+='<div class="row" style="margin-top:12px"><button class="btn" data-tab="find">お客さんの画面で見る</button></div>';
+  return h;
+}
+function billDate(m){var d=new Date();d.setMonth(d.getMonth()+m);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'}
+function feePlanSec(){
+  var tp=state.tp,m=PM.per,n=state.bookings.filter(function(b){return b.feePaid!=null}).length;
+  var h='<h2>システム使用料（セラピスト）</h2><p class="muted">お客さんからは、施術料・出張費・オプション・場所代を、当日あなたが直接受け取ります。アプリには、予約を紹介するときの使用料だけをお支払いいただきます。</p>';
+  h+='<div class="sum"><div><span>システム使用料</span><b>1件 '+yen(m.p)+'</b></div><div class="muted">'+m.d+'</div>';
+  if(tp.left>0)h+='<div><span>無料期間の残り</span><b class="price">'+tp.left+'か月</b></div><div class="muted">無料のあいだは、使用料なしで承認できます。課金が始まる日：'+billDate(tp.left)+'</div>';
+  else h+='<div><span>無料期間</span><b>終了しました</b></div><div><span>次の承認で引かれる額</span><b class="price">'+yen(PM.per.p)+'</b></div><div class="muted">承認（または見積の送信）の前に、お支払いいただきます。'+(tp.credit?'返金された使用料 '+yen(tp.credit)+' が残っています。次のお支払いに使います。':'')+'</div>';
+  h+='<div class="muted">お客さんが辞退したとき、前日までにキャンセルしたときは、使用料を返します（カードで払った分は、カードへ。クレジットで払った分は、クレジットへ）。</div></div>';
+  if(tp.left>0)h+='<div class="row"><button class="btn ghost" data-tpadv="1">1か月進める（デモ）</button></div>';
+  h+='<h2>お支払い（承認のたびに）</h2><div class="sum"><div><span>使用料のクレジット（紹介・返金）</span><b class="price">'+yen(tp.credit||0)+'</b></div><div class="muted">予約を承認するたびに、システム使用料として'+yen(PM.per.p)+'を、カード（Stripe）でお支払いいただきます。承認のボタンを押すと、お支払いが始まります。前払い（チャージ）や、残高はありません。クレジットがあるときは、先に使います。カード番号は、Stripeが管理し、Relamatchは保存しません。（試作版では、実際の決済は行いません）</div><div class="muted">紹介のクレジットは、Relamatchの中だけで使えます。現金にはできず、返金もしません。</div></div>';
+  h+='<h2>退会について</h2><div class="sum"><div class="muted">前払いの残高がないため、退会のときに返金するお金はありません。承認済みで施術前の予約が残っているときは、先に済ませるか、キャンセルします。未払いや調査中のことがあるときは、退会の前にお知らせください。身分証の画像は、退会後1週間以内に削除します。</div></div>';
+  h+='<h2>お金の記録</h2>'+(tp.ledger.length?'<div class="sum">'+tp.ledger.slice(0,10).map(function(l){return '<div><span>'+tm(l.at)+'　'+esc(l.k)+'</span><b class="price">'+(l.a>0?'+':'')+yen(l.a)+'</b></div>'}).join('')+'</div>':'<div class="muted">まだありません。</div>');
+  return h+'<div class="muted">料金は予告のうえ変更されることがあります。契約書に金額・無料期間・返金の決まりを明記します。</div>';
+}
+var VP_MIN=5000;
+function owed(){return state.bookings.reduce(function(a,b){return a+((b.cancel&&b.cancel.bill&&!b.cancel.billPaid)?b.cancel.bill:0)},0)}
+function isFirst(b){return !state.bookings.some(function(x){return x!==b&&x.status==='done'})}
+function vpDecide(b,vf,sel){return {v:'onsite',r:''}}
+function nextDay(dk){var a=dk.split('-'),d=new Date(Number(a[0]),Number(a[1])-1,Number(a[2])+1);return (d.getMonth()+1)+'/'+d.getDate()+'('+'日月火水木金土'[d.getDay()]+')'}
+function sysFee(){return 0}
+function payoutOf(b){return b.cancel?b.cancel.get:b.price+b.travel}
+var CW={early:'前日まで',same:'当日',noshow:'連絡なし（無断）'};
+function cxOf(tid){var t=therapists.filter(function(x){return x.id===(tid||'t1')})[0]||{};return {same:t.cxSame!=null?t.cxSame:50,no:t.cxNo!=null?t.cxNo:100}}
+function cancelPol(b){var c=cxOf(b&&b.tid);return '<div class="muted"><b>キャンセルの決まり（セラピストが決めています）</b><br>前日まで：無料<br>当日：施術料の'+c.same+'%と、場所代をご請求します<br>連絡なしのキャンセル：施術料の'+c.no+'%と、場所代・出張費をご請求します<br>キャンセル料は、登録のお支払い方法に、あとでご請求します。お支払いが済むまで、新しい予約はできません。<br>セラピストの都合でキャンセルしたときは、費用はかかりません。<br><b>返金について</b><br>お客さんから性的な行為や要求があって施術を中断したときは、料金は返金されません。施術を始めたあとに、セラピストの変更を希望した場合も、返金されません。</div>'}
+function cancelCalc(b,w){
+  var fee=w==='early'?0:Math.round(b.price*(w==='same'?cxOf(b.tid).same:cxOf(b.tid).no)/100),
+  vk=w==='early'?0:(b.venue||0),tk=w==='noshow'?b.travel:0,sk=Math.round(fee*rate()),get=fee+vk+tk;
+  return {when:w,fee:fee,venueKept:vk,travelKept:tk,get:get,sk:sk,refund:0,bill:get+sk,total:0};
+}
+function cancelInfo(b,t){var c=b.cancel;if(!c)return '';
+  if(t)return '<div class="note" style="margin:0"><b>キャンセルによる受取額 '+yen(c.get)+'</b><br>'+(c.tcan?'セラピストの都合のため、受取はありません。':'キャンセル料 '+yen(c.fee)+(c.venueKept?'＋場所代 '+yen(c.venueKept):'')+(c.travelKept?'＋出張費 '+yen(c.travelKept):'')+'<br><span class="muted">お客さんのお支払いが済み次第、運営からお渡しします。</span>')+'</div>';
+  return '<div class="note" style="margin:0"><b>'+(c.tcan?'費用はかかりません':(c.bill?'キャンセル料などのご請求 '+yen(c.bill):'キャンセル料はかかりません'))+'</b>'+(c.tcan||!c.bill?'':'<br>キャンセル料 '+yen(c.fee)+(c.venueKept?'・場所代 '+yen(c.venueKept):'')+(c.travelKept?'・出張費 '+yen(c.travelKept):'')+'・システム使用料（キャンセル料分） '+yen(c.sk)+(c.billPaid?'<br>お支払い済みです。':'<br><b>登録のお支払い方法に、あとでご請求します。</b><br><span class="muted">お支払いが済むまで、新しい予約はできません。</span>'))+'</div>'}
+function vshare(full,k){return k==='half'?Math.ceil(full/2/100)*100:k==='ther'?0:full}
+function venueIn(i){return '<label>場所代の実費（レンタルサロンなど・円）<input type="number" id="vf'+i+'" min="0" max="30000" step="500" placeholder="かからない場合は空のまま"></label><label>場所代の負担<select id="vs'+i+'"><option value="cust">お客さんが全額</option><option value="half">折半（お客さんは半分、100円単位で切り上げ）</option><option value="ther">セラピストが負担（お客さんには請求しません）</option></select></label><div class="muted">場所代は、当日お客さんから直接受け取ります（アプリでの前払いはありません）。入力すると、お客さんの承諾を待ってから確定します。実費を超える額や上乗せはできません。</div>'}
+function whyApp(){return '<h2>アプリを通して予約を受けるメリット</h2><ul class="rules"><li>評価とレビューが積み上がり、検索で選ばれやすくなります</li><li>本人確認済みのお客さんだけが予約でき、入退室の記録と緊急連絡で守られます</li><li>お気に入りのお客さんへの空き枠の通知と、オファーが使えます</li><li>アプリ内の予約を続けると、システム使用料の割引や、検索の上位表示の対象になります（予定）</li></ul><div class="muted">アプリの外での直接取引や、連絡先の交換が確認されたときは、利用を停止することがあります。</div>'}
+function nowTherSec(){var t=therapists[0];if(t.nowOn&&!nowActive(t)){t.nowOn=false;t.nowExpired=true}
+  var h='<h2>今から呼べる（今すぐ受付）</h2><p class="muted">いまの場所を入力して「受付中」にすると、お客さんの「今から呼ぶ」に出ます。お客さんの近くにいるときに、すぐ予約が入ります。</p><div class="form">';
+  h+='<label>今すぐ受付<select id="pfNowOn"><option value="1"'+(t.nowOn?' selected':'')+'>受付中</option><option value="0"'+(t.nowOn?'':' selected')+'>受け付けない</option></select></label>';
+  h+='<label>いまの場所（エリア）<select id="pfNowAt">'+areaOpts(t.nowAt||t.area)+'</select></label></div>';
+  var left=t.nowOn?Math.max(0,Math.ceil((10800000-(Date.now()-(t.nowSince||PAGE_T0)))/60000)):0;
+  h+='<div class="muted">'+(t.nowOn?'いま「'+esc(t.nowAt||t.area)+'」付近で受付中です。あと'+Math.floor(left/60)+'時間'+(left%60)+'分で、自動で「受け付けない」に戻ります。移動したら、場所を変えてください。':(t.nowExpired?'受付から3時間たったため、自動で「受け付けない」に戻りました。続けるときは、もう一度「受付中」にしてください。':'いまは受け付けていません。'))+'</div>';
+  if(t.nowOn)h+='<div class="row"><button class="btn ghost" data-nowext="1">さらに3時間、受付を続ける</button><button class="btn ghost" data-nowdemo="1">3時間たったことにする（デモ）</button></div>';
+  return h}
+function pro(){
+  var h='<h2>セラピスト側の画面</h2><p class="muted">予約が入ったときにセラピストが見る画面です。デモのため、送信された予約がすべて表示されます。</p>'+nowTherSec()+refTherSec()+calSec()+calLink()+profileSec()+feePlanSec()+ngTherSec()+whyApp();
+  var all=state.bookings,earn=all.filter(function(b){return (b.status==='approved'||b.status==='in'||b.status==='done')}).reduce(function(a,b){return a+payoutOf(b)},0)+all.reduce(function(a,b){return a+(b.cancel?b.cancel.get:0)},0);
+  h+=proMsgSec();
+  h+=offerSec();
+  h+=reviewSec();
+  h+=svPro();
+  h+='<div class="sum" style="margin-bottom:6px"><div><span>承認待ち</span><b class="price">'+pending()+'件</b></div><div><span>確定した予約の受取予定額</span><b class="price">'+yen(earn)+'</b></div></div><div class="muted">受取額は、施術料と出張費の合計です。当日、お客さんから直接受け取ります（場所代も同じです）。システム使用料（1件 '+yen(PM.per.p)+'。最初の1か月は無料）は、承認の前にお支払いいただきます。場所代は当日、お客さんから直接受け取ります。システム使用料は、いまはありません。設けた場合も、お客さんが負担します。</div>';
+  if(!all.length)return h+'<div class="note">まだ予約リクエストはありません。「探す」から予約を送ると、ここに届きます。</div>';
+  h+='<h2>予約リクエスト</h2><div class="grid">'+all.map(function(b,i){
+    var c='<article class="card"><div class="row" style="justify-content:space-between"><h3>'+esc(state.me.name||'Kさん（サンプル）')+'</h3><span class="tag '+(b.status==='pending'||b.status==='consult'||b.status==='quoted'?'warn':b.status==='declined'?'':'ok')+'">'+statusText[b.status]+'</span></div>'+
+      '<div class="row"><span class="tag ok">本人確認済</span><span class="tag">利用3回</span><span class="tag">低評価なし</span></div>'+(state.me.intro?'<div class="muted">自己紹介：'+esc(state.me.intro)+'</div>':'')+(state.me.photos.length?'<div class="strip">'+state.me.photos.map(function(u){return '<img src="'+u+'" alt="お客さんの写真">'}).join('')+'</div>':'')+
+      '<div>'+b.date+' '+b.slot+'</div><div class="muted">'+b.m+'</div><div class="muted">場所の希望：'+esc(placeTypes[b.ptype])+(b.pnote?'／'+esc(b.pnote):'')+'</div>'+(b.cn?'<div class="note" style="margin:6px 0"><b>お客さんの体調の申告（あなただけが見られます）</b><br>'+esc(b.cn)+'<br><span class="muted">施術のためだけに使い、撮影・コピー・他の人への共有はしないでください。運営での保存期間は5年です。</span></div>':'')+(b.status==='consult'?'<div class="note" style="margin:0"><b>'+consLabel(b)+'の相談</b><br>'+esc(b.msg||'相談内容なし')+'</div>'+estHtml(b)+'<div class="muted">施術料 '+yen(b.price)+'（出張費は見積で決まります）</div>':'<div class="price">受取額 '+yen(payoutOf(b))+'</div><div class="muted">当日、お客さんから直接受け取ります</div><div class="muted">施術料 '+yen(b.price)+'＋出張費 '+yen(b.travel)+''+'</div>'+(b.venue?'<div class="muted">場所代 '+yen(b.venue)+'は、当日お客さんから直接受け取ります</div>':''))+'';
+    if(b.status==='pending')c+=propPick(i)+venueIn(i)+'<label>入室方法・部屋番号<textarea id="addr'+i+'" rows="2" placeholder="例：305号室。フロントで声をかけず、直接上がってください"></textarea></label><div class="row"><button class="btn" data-ok="'+i+'"'+(okProps().length?'':' disabled')+'>'+(feeDue()?'使用料 '+yen(feeDue())+' を払って承認して場所を送る':'承認して場所を送る')+'</button><button class="btn danger" data-no="'+i+'">見送る</button></div>';
+    if(b.status==='consult')c+='<label>出張費の見積（円）<input type="number" id="qt'+i+'" min="0" step="500" value="'+sug(b)+'" placeholder="例：4000"></label>'+propPick(i)+venueIn(i)+'<label>入室方法・部屋番号<textarea id="addr'+i+'" rows="2"></textarea></label><div class="row"><button class="btn" data-quote="'+i+'"'+(okProps().length?'':' disabled')+'>'+(feeDue()?'使用料 '+yen(feeDue())+' を払って見積を送る':'見積を送る')+'</button><button class="btn danger" data-no="'+i+'">見送る</button></div>';
+    if(b.status==='quoted')c+='<div class="muted">見積（出張費 '+yen(b.travel)+(b.venue?'、場所代 '+yen(b.venue):'')+'）を送りました。お客さんの返事を待っています。</div>';
+    if(b.status==='approved'&&!b.tpre){var tl=TAGR.map(function(x,k){return '<label class="check" style="margin-top:8px"><input type="checkbox" data-agr="t:'+k+':'+i+'"'+((b.tagr||[])[k]?' checked':'')+'><span>'+x+'</span></label>'}).join('');c+='<div class="note" style="margin:10px 0 0"><b>お客さんを迎える前の確認（同意）</b><div class="muted">すべてにチェックすると、お客さんが入室できます。</div>'+tl+'<div class="row" style="margin-top:10px"><button class="btn" data-tpre="'+i+'"'+(agrAll(b.tagr,TAGR.length)?'':' disabled')+'>確認しました。お客さんを迎えます</button></div></div>'}
+    if(b.status==='approved')c+='<div class="muted">場所：'+esc(b.addr)+'</div><div class="muted">'+(b.tpre?'確認済みです。':'確認が済むと、')+'お客さんの入室を待っています。'+(b.venuePaid?'場所代 '+yen(b.venue)+'は前払い済みです。':(b.venue?'場所代 '+yen(b.venue)+'は、当日お客さんから直接受け取ります。':''))+'</div>'+calBtns(b,i,true)+'<button class="btn ghost" data-tcancel="'+i+'">セラピストの都合でキャンセル</button>'+(b.venuePaid?'<div class="muted">前払いの場所代 '+yen(b.venue)+'もお客さんに返金します。この分はセラピストの負担です。</div>':'')+'';
+    if(b.status==='in')c+='<div class="muted">施術中です。</div>';
+    if(b.status==='done')c+='<div class="muted">完了しました。'+(b.reviewed?'お客さんの評価：'+'★'.repeat(b.rating):'評価待ち')+'</div>';
+    if(b.status==='declined')c+='<div class="muted">理由：'+esc(b.reason)+'</div>'+cancelInfo(b,true);
+    if(b.status==='pending'||b.status==='consult'||b.status==='quoted'||b.status==='done')c+=ngBtn('t:'+i);
+    return c+'</article>'}).join('')+'</div>';
+  return h;
+}
+function rate(){if(!state.custFee||state.plan==='light')return 0;return state.plan==='std'?0.15:0.1}
+var SAFEO=['なかった','あった'];
+function safeQ(w){var s=w==='c'?'セラピスト':'お客さん';return [
+ {k:'x1',l:s+'から、性的なサービスの要求・発言・接触が、ありましたか',t:'choice',o:SAFEO,safety:1},
+ {k:'x2',l:'アプリで決めた料金（施術料・交通費・場所代・オプション）以外の請求が、ありましたか',t:'choice',o:SAFEO,safety:1},
+ {k:'x3',l:'連絡先の交換や、アプリを通さない予約・取引への誘いが、ありましたか',t:'choice',o:SAFEO,safety:1},
+ {k:'x4',l:'スカウト（他の店・仕事・商品・サービスなどへの勧誘）が、ありましたか',t:'choice',o:SAFEO,safety:1},
+ {k:'x5',l:'撮影や録音が、ありましたか',t:'choice',o:SAFEO,safety:1},
+ {k:'x6',l:'不快・不安・怖いと感じたことが、ありましたか',t:'choice',o:SAFEO,safety:1},
+ {k:'note',l:'くわしく・感想（任意・100文字まで・運営だけが見ます）',t:'text'}]}
+var CAGR=['性的なサービスの要求、性的な発言や接触はしません','セラピストを、スカウト（引き抜き、他の店や仕事への勧誘）しません','連絡先（電話・SNS・メールなど）を聞いたり、アプリを通さない予約や取引を求めたりしません','撮影、録音はしません。写真や情報を、持ち出しません','セラピストの私的なこと（住所・本名・家族など）を、しつこく聞いたり、つきまとったりしません','表示された料金（施術料・交通費・場所代・オプション）だけを払います。ほかの請求は、断って通報します','お酒や薬物で、正常な判断ができない状態では、利用しません','自宅やラブホテルは、施術の場所にしません','性的な行為や要求があったときは、セラピストは施術を中断します。その場合、料金は返金されません','施術を始めたあとに、セラピストの変更を希望した場合も、料金は返金されません','貴重品（現金・カード・スマホなど）は、ご自分で管理します。貴重品袋を用意して、しっかり管理します','暴力団などの反社会的勢力ではなく、これからも関係しません','発熱（37.5度以上）・感染症・妊娠中・けが・泥酔などがあるときは、先に申告します。セラピストが危険と判断したときは、施術をお断りしたり、中断したりすることに同意します'];
+var TAGR=['お客さんの体調の申告は、施術のためだけに使い、撮影・コピー・他の人への共有はしません（運営での保存期間は5年です）','性的なサービスの提供、性的な発言や接触はしません','お客さんに提示した金額（施術料・交通費・場所代・オプション）以外は、受け取りません。ほかの名目での金銭の要求もしません','連絡先（電話・SNS・メールなど）の交換や、アプリを通さない予約・取引への誘いはしません','お客さんをスカウト（他の店や仕事・商品・サービス・宗教・投資などへの勧誘）しません','撮影、録音はしません。お客さんの個人情報（名前・住所・予約の内容）を、他に漏らしません','承認した場所だけで施術します（自宅・ラブホテルは使いません）','お酒や薬物の影響がある状態では、施術しません','不安や危険を感じたら、施術を中止して、通報します','お客さんから性的な行為や要求があったときは、施術を中断します。その場合、料金は返金されないことを、お客さんにお伝えします','貴重品（現金・カード・スマホなど）は、ご自分で管理します。貴重品袋を用意して、しっかり管理します。お客さんの貴重品には、触れません','トラブルが起きたら、その場で示談や金銭のやり取りをせず、SNSなどにも書き込まず、すぐ運営に連絡します'];
+var CNL=['妊娠中','持病・通院中','皮膚の症状・アレルギー','けが・手術後','お酒を飲んでいる'];
+function cnSec(){var c=state.sel.cn||{l:[],n:''};return '<div class="note full" style="margin:12px 0 0"><b>体調の確認（任意）</b><br><span class="muted">当てはまるものにチェックしてください。施術のために、担当のセラピストだけが見られます。運営は、トラブルのとき以外は見ません。運営での保存期間は5年です。</span>'+CNL.map(function(x,i){return '<label class="check" style="margin-top:8px"><input type="checkbox" data-cn="'+i+'"'+(c.l[i]?' checked':'')+'><span>'+x+'</span></label>'}).join('')+'<label style="display:block;margin-top:8px">痛い場所・避けてほしい部位など（100文字まで）<textarea id="bCn" rows="2" maxlength="100">'+esc(c.n)+'</textarea></label></div>'}
+function cnText(){var c=state.sel.cn;if(!c)return '';var a=CNL.filter(function(x,i){return c.l[i]});if((c.n||'').trim())a.push('メモ：'+c.n.trim());return a.join('／')}
+function agrAll(a,n){return a&&a.length===n&&a.every(function(x){return x})}
+function agrList(prefix,list,arr){return '<div class="note" style="margin:14px 0 0"><b>安全のためのご協力のお願い</b><br>セラピストさんもお客さんも、安心して安全にお使いいただくために、ご協力をお願いします。ルールを守っていただくことが、みなさんの安心につながります。困ったときや不安なときは、がまんせず、すぐに運営へご連絡ください。<br><br><b>同意の確認（すべてにチェックしてください）</b>'+list.map(function(x,i){return '<label class="check" style="margin-top:8px"><input type="checkbox" data-agr="'+prefix+':'+i+'"'+((arr||[])[i]?' checked':'')+'><span>'+x+'</span></label>'}).join('')+'</div>'}
+var NGR=['合わなかった','連絡のやり取りが合わなかった','不快・不安を感じた','その他'];
+var GL={f:'女性',m:'男性',any:'どちらでも'};
+function gHid(t){var m=state.me;if(m.pref&&m.pref!=='any'&&t.gender!==m.pref)return true;if(t.acc&&t.acc!=='any'&&t.acc!==m.gender)return true;return false}
+function gTag(t){return '<span class="tag">'+(GL[t.gender]||'')+'</span>'}
+function ngHid(t){return state.ngT.indexOf(t.id)>-1||(t.id==='t1'&&state.ngC.length>0)}
+function ngForm(key){return '<div class="note" style="margin:0"><b>NGにしますか？</b><br>相手には知らせません。お互いに、探す画面や予約に出なくなります。会っていなくても、使えます。あとから、解除できます。<label>理由（運営だけが見ます）<select id="ngR">'+NGR.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><div class="row"><button class="btn" data-ngok="'+key+'">NGにする</button><button class="btn ghost" data-ngno="1">やめる</button></div><div class="muted">危険を感じたときは、NGではなく、通報してください。</div></div>'}
+function ngBtn(key){return state.ngAsk===key?ngForm(key):'<button class="btn ghost" data-ngask="'+key+'">NGにする</button>'}
+function ngCustSec(){
+  var h='<h2>NGにしたセラピスト</h2>';
+  if(!state.ngT.length)return h+'<div class="muted">いません。合わなかったセラピストは、「探す」の画面の「NGにする」から、NGにできます。相手には知らせません。</div>';
+  return h+'<div class="sum">'+state.ngT.map(function(id){var t=therapists.filter(function(x){return x.id===id})[0];return '<div><span>'+esc(t?t.name:id)+'</span><button class="btn ghost" data-ngundo="c:'+id+'">解除する</button></div>'}).join('')+'</div>'}
+function ngTherSec(){
+  var h='<h2>NGにしたお客さん</h2>';
+  if(!state.ngC.length)return h+'<div class="muted">いません。合わなかったお客さんは、予約リクエストの「NGにする」から、NGにできます。相手には知らせません。</div>';
+  return h+'<div class="sum">'+state.ngC.map(function(id){return '<div><span>Kさん（サンプル）</span><button class="btn ghost" data-ngundo="t:'+id+'">解除する</button></div>'}).join('')+'</div>'}
+function hidNew(t){return t.joined<=30&&state.plan!=='top'}
+function popNew(){return newcomers().filter(function(t){return t.pop>=3&&recvOk(t)}).sort(function(a,b){return b.pop-a.pop})[0]}
+function newTease(){var t=popNew();if(!t||state.plan==='top')return '';return '<div class="note" style="border-left:3px solid var(--gold)"><b>人気の新人セラピストが入りました</b><br>'+t.area+'エリアに、登録から'+t.joined+'日で予約が'+t.pop+'件入った新人がいます。新人は登録から30日間、プレミアムの方だけに表示されます。<div class="row" style="margin-top:8px"><button class="btn" data-tab="plan">プレミアムで見る</button></div><div class="muted">登録から30日たつと、スタンダードの方にも表示されます。</div></div>'}
+function newcomers(){return therapists.filter(function(t){return t.joined<=30}).sort(function(a,b){return a.joined-b.joined})}
+var PLANS=[
+  {id:'std',name:'スタンダード',price:2980,items:['システム使用料として、施術の合計金額からスタンダード15%と、予約が確定するごとに550円（税込）をいただきます（お試し中は無料）','お気に入りセラピストの空き枠通知']},
+ {id:'top',name:'プレミアム',price:3980,items:['システム使用料として、施術の合計金額からプレミアム10%（いちばん低い）と、予約が確定するごとに550円（税込）をいただきます（お試し中は無料）','スタンダードの特典（空き枠通知）すべて','セラピストからのオファーを受け取れる',
+  'ヘッドスパ・フットなどのオプションの料金と上限を見て、選べる','ほかのお客さんの口コミ（評価・コメント）を見られる','人気の新人が入ったときの新着通知','新人セラピスト（登録から30日間）を先に見て予約できる']}
+];
+function kycSec(){var k=state.me.kyc;
+  var h='<h2>本人確認（予約の前に必要です）</h2>';
+  if(k==='ok')return h+'<div class="sum"><div><span>状態</span><span class="tag ok">本人確認済み</span></div><div class="muted">身分証と顔の照合、18歳以上の確認が済んでいます。</div></div>';
+  h+='<p class="muted">安心して使うために、お客さんも、セラピストと同じように身分証を提出します。提出が済むまで、予約リクエストは送れません。</p><ul class="rules"><li>運転免許証、マイナンバーカード、パスポートなどのうち1つを撮影します</li><li>本人の顔を撮影して、身分証の写真と照合します</li><li>生年月日から、18歳以上であることを確認します</li><li>身分証と顔写真は、Relamatchが預かり、運営者だけが確認に使います。確認の記録（日・結果・書類の種類）は残しますが、身分証の番号は保存しません。画像は、退会後1週間以内に削除します</li><li>本人確認が済んだ日から、'+TRIAL_DAYS+'日間は、無料でお試しできます</li><li>セラピストに、本名や住所は表示されません</li></ul>';
+  if(k==='review')return h+'<div class="note">提出を受け付けました。確認中です（通常は1〜2営業日。電話の受付は10:00〜16:00です）。</div><div class="row"><button class="btn ghost" data-kycok="1">確認が済んだことにする（デモ）</button></div>';
+  return h+'<div class="row"><button class="btn" data-kycsub="1">身分証を提出する（デモ）</button></div>'}
+function meSec(){var m=state.me;
+  var h=kycSec()+'<h2>あなたのプロフィール</h2><p class="muted">予約リクエストを送ったセラピストにだけ、表示されます。安心して会ってもらうため、自己紹介を書いておくのがおすすめです。</p><div class="form">';
+  h+='<label>表示名（ニックネーム可）<input id="meName" maxlength="20" value="'+q(m.name)+'" placeholder="例：ケンタ"></label>';
+  h+='<label>あなたの性別<select id="meGender"><option value="">選んでください</option><option value="f"'+(m.gender==='f'?' selected':'')+'>女性</option><option value="m"'+(m.gender==='m'?' selected':'')+'>男性</option></select></label><label>希望するセラピスト<select id="mePref"><option value="any"'+(m.pref==='any'?' selected':'')+'>女性・男性どちらでも</option><option value="f"'+(m.pref==='f'?' selected':'')+'>女性</option><option value="m"'+(m.pref==='m'?' selected':'')+'>男性</option></select></label>';
+  h+='<label class="full">自己紹介（200字まで）<textarea id="meIntro" rows="3" maxlength="200" placeholder="例：30代の会社員です。肩こりがひどいので、ボディケアを希望しています。">'+esc(m.intro)+'</textarea></label>';
+  h+='<label class="full" style="max-width:420px">写真を選ぶ（任意・3枚まで）<input type="file" id="mePhFile" accept="image/*" multiple></label></div>';
+  h+='<div class="banner"><b>写真の掲載ルール</b><br>露出の多い写真、性的な表現を含む写真、他人の写真・転載画像は投稿できません。違反が確認された場合は、利用停止になることがあります。顔写真の登録は任意で、セラピストが予約を受けるか決めるときに見ます。</div>';
+  h+='<div class="thumbs">'+m.photos.map(function(u,i){return '<div class="thumb"><img src="'+u+'" alt="写真'+(i+1)+'"><button class="btn ghost" data-medel="'+i+'">削除</button></div>'}).join('')+'</div>';
+  h+='<div class="muted">'+m.photos.length+' / 3枚。連絡先（電話番号・LINE・SNSのID）は書けません。</div>';
+  return h}
+function refSec(){var r=state.ref;
+  var h='<h2>お友だち紹介</h2><p class="muted">あなたの紹介コードで、お友だちが登録して、最初の施術を終えると、お二人のシステム使用料から '+yen(500)+' ずつ引きます。</p>';
+  h+='<div class="sum"><div><span>あなたの紹介コード</span><b>'+esc(r.code)+'</b></div><div class="muted">紹介リンク：https://（本番のURL）/?ref='+esc(r.code)+'</div><div class="muted" style="margin-top:8px">お友だちに送る</div><div class="row"><button class="btn" data-refsend="line" data-refk="c">LINEで送る</button><button class="btn ghost" data-refsend="mail" data-refk="c">メールで送る</button><button class="btn ghost" data-refsend="any" data-refk="c">その他で共有</button><button class="btn ghost" data-refcopy="c">リンクをコピー</button></div><div><span>紹介して登録した人</span><b class="price">'+r.count+'人</b></div><div><span>使える割引</span><b class="price">'+yen(r.coupon)+'</b></div></div>';
+  h+='<label style="max-width:320px">紹介コードを持っている方<input id="refIn" maxlength="20" placeholder="例：RELA-AB12" value="'+q(r.used)+'"></label><div class="row"><button class="btn" data-refuse="1">コードを使う</button></div>';
+  h+='<div class="row"><button class="btn ghost" data-refdemo="1">友だちが登録して、最初の施術を終えたことにする（デモ）</button></div>';
+  h+='<div class="muted">自分のコードは使えません。割引は、次の予約のシステム使用料から引きます。不正（自作の複数アカウントなど）が確認されたときは、特典を取り消します。割引は、Relamatchの中だけで使えます。現金にはできません。</div>';
+  return h}
+function refTherSec(){var r=state.tref;
+  var h='<h2>お友だち紹介（セラピスト）</h2><p class="muted">あなたの紹介コードで、セラピストやお客さんを紹介できます。紹介した人が使い始めると、システム使用料のクレジットが付きます。</p>';
+  h+='<div class="sum"><div><span>あなたの紹介コード</span><b>'+esc(r.code)+'</b></div><div class="muted">セラピスト向け：https://（本番のURL）/apply?ref='+esc(r.code)+'<br>お客さん向け：https://（本番のURL）/?ref='+esc(r.code)+'</div><div class="muted" style="margin-top:8px">セラピストに送る</div><div class="row"><button class="btn" data-refsend="line" data-refk="t">LINEで送る</button><button class="btn ghost" data-refsend="mail" data-refk="t">メールで送る</button><button class="btn ghost" data-refsend="any" data-refk="t">その他で共有</button><button class="btn ghost" data-refcopy="t">リンクをコピー</button></div><div class="muted" style="margin-top:8px">お客さんに送る</div><div class="row"><button class="btn" data-refsend="line" data-refk="tc">LINEで送る</button><button class="btn ghost" data-refsend="mail" data-refk="tc">メールで送る</button><button class="btn ghost" data-refsend="any" data-refk="tc">その他で共有</button><button class="btn ghost" data-refcopy="tc">リンクをコピー</button></div>';
+  h+='<div><span>紹介して公開されたセラピスト</span><b class="price">'+r.count+'人</b></div><div class="muted">公開されると、使用料のクレジット '+yen(PM.per.p*2)+'（2件分）</div>';
+  h+='<div><span>紹介して最初の施術を終えたお客さん</span><b class="price">'+r.ccount+'人</b></div><div class="muted">最初の施術が終わると、使用料のクレジット '+yen(PM.per.p)+'（1件分）。お客さんも、システム使用料から '+yen(500)+' 引きます。</div>';
+  h+='<div><span>使用料のクレジット</span><b class="price">'+yen(state.tp.credit||0)+'</b></div></div>';
+  h+='<label style="max-width:320px">紹介コードを持っている方<input id="trefIn" maxlength="20" placeholder="例：RELA-AB12" value="'+q(r.used)+'"></label><div class="row"><button class="btn" data-trefuse="1">コードを使う</button></div><div class="muted">コードを使うと、使用料のクレジット '+yen(PM.per.p)+'（1件分）が付きます。自分のコードは使えません。1回だけです。クレジットは、Relamatchの中だけで使えます。現金にはできません。</div>';
+  h+='<div class="row"><button class="btn ghost" data-trefdemo="1">紹介したセラピストが公開されたことにする（デモ）</button><button class="btn ghost" data-trefcdemo="1">紹介したお客さんが最初の施術を終えたことにする（デモ）</button></div>';
+  return h}
+function planStat(){
+  var h='',dl=daysLeft(),PN={light:'ライト',std:'スタンダード',top:'プレミアム'};
+  if(state.plan==='light'&&state.me.kyc!=='ok')h+='<div class="note">本人確認が済むと、その日から'+TRIAL_DAYS+'日間、無料でお試しできます。</div>';
+  if(trialOn()){var tl=trialLeft();h+='<div class="sum"><div><span>いまの状態</span><b>お試し中（無料）</b></div><div><span>お試しの終わり</span><b class="price">'+ymd(state.trialEnd)+'まで</b></div><div class="muted">お試しが終わると、スタンダードかプレミアムを選んでいただきます。選ばないと、予約はできません。</div></div>'+(tl<=2?'<div class="note" style="border-left:3px solid var(--gold)"><b>お試しは、あと'+tl+'日で終わります</b><br>続ける場合は、下のプランを選んで、お支払いをお願いします。</div>':'')+'<div class="row"><button class="btn ghost" data-tdemo="1">お試しの残りを2日にする（デモ）</button><button class="btn ghost" data-tdemo="-1">お試しを終わらせる（デモ）</button></div>'}
+  if(locked()&&!state.until)h+='<div class="note"><b>'+(state.expired?'プランの期限が過ぎました':'お試しが終わりました')+'</b><br>スタンダードかプレミアムを選んで、お支払いをお願いします。決済が完了すると、また使えます。</div>';
+  if(state.until){h+='<div class="sum"><div><span>いまのプラン</span><b>'+PN[state.plan]+'</b></div><div><span>期限</span><b class="price">'+ymd(state.until)+'まで</b></div><div class="muted">期限までに振り込むと、期限の翌日から、次の1か月ぶん延びます。期限を過ぎると、プランを選び直すまで、探すことと予約はできません。</div></div>';
+    if(dl<=3)h+='<div class="note" style="border-left:3px solid var(--gold)"><b>あと'+dl+'日で、'+PN[state.plan]+'の期限です</b><br>続ける場合は、期限までに、更新のお支払いをお願いします。</div>'}
+  if(state.pr){var pl=PLANS.filter(function(x){return x.id===state.pr.plan})[0];h+='<div class="sum"><b>お支払い（Stripe・'+PN[state.pr.plan]+'・'+yen(pl.price)+'）</b><div class="muted">カードで、お支払いください（Stripe）。決済が完了すると、プランが有効になります。カード番号は、Stripeが管理し、Relamatchは保存しません。（試作版では、実際の決済は行いません）</div><div class="row"><button class="btn ghost" data-prcancel="1">取り消す</button></div></div>'}
+  if(state.until)h+='<div class="row"><button class="btn ghost" data-udemo="3">期限の3日前にする（デモ）</button><button class="btn ghost" data-udemo="-1">期限を過ぎたことにする（デモ）</button></div>';
+  return h}
+function plan(){
+  var n=state.notify,top=(state.plan==='top');
+  var h=meSec()+refSec()+ngCustSec()+'<h2>会員プラン</h2><p class="muted">本人確認が済んでから'+TRIAL_DAYS+'日間は、無料でお試しできます。そのあとは、スタンダードかプレミアムのどちらかを選びます（無料のプランはありません）。お客さん向けの使用料の例です。金額と特典は試作用で、あとから変えられます。支払いは、カード（Stripe）です。自動では更新されません（1か月ごとに、ご自身でお支払いください）。</p>'+planStat()+(state.custFee?'':'<div class="note">システム使用料として、施術の合計金額から、スタンダード15%・プレミアム10%と、予約が確定するごとに550円（税込）を、カードでお支払いいただきます（お試し中は無料）。施術料などは、当日セラピストに直接お支払いください。</div>')+'<div class="grid">';
+  h+=PLANS.map(function(p){var cur=state.plan===p.id;return '<article class="card"'+(p.id==='top'?' style="border-top:2px solid var(--gold)"':'')+'><h3>'+p.name+'</h3><div><span class="price" style="font-size:24px">'+yen(p.price)+'</span><span class="muted"> /月</span></div><ul class="rules">'+p.items.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+(cur?'<span class="tag ok" style="align-self:flex-start">利用中</span>'+(state.until?'<button class="btn" data-plan="'+p.id+'">更新のお支払いへ進む</button>':''):'<button class="btn" data-plan="'+p.id+'">'+(state.plan===p.id&&state.until?'更新のお支払いへ進む':'このコースにする')+'</button>')+'</article>'}).join('')+'</div>';
+  h+='<h2>退会について</h2><div class="sum"><div class="muted">会員プランの月額は、払った月の終わりまで使えて、翌月から止まります。日割りの返金はありません。予約ごとの手数料は、いまはありません。キャンセル料の未払いがあるときは、退会の前にお支払いください。身分証の画像は、退会後1週間以内に削除します。</div></div>';
+  var list=newcomers();
+  h+='<h2>新人セラピストの新着</h2>';
+  if(!top){
+    h+='<div class="note">新人は登録から30日間、プレミアム（'+yen(3980)+'）の方だけに表示され、新着の通知も届きます。登録から30日以内の新人が、いま'+list.length+'人います。30日たつと、どなたにも表示されます。</div><div class="grid">'+list.map(function(t){return '<article class="card locked"><div class="avatar">?</div><div class="muted">'+t.area+'エリア・登録'+t.joined+'日前'+(t.pop>=3?'・予約'+t.pop+'件':'')+'</div><span class="tag" style="align-self:flex-start">プレミアム限定</span></article>'}).join('')+'</div>';
+  }else{
+    h+='<div class="form" style="margin-bottom:14px"><label>通知するエリア<select id="nArea"><option value="">すべて</option>'+areaOpts(n.area)+'</select></label>';
+    h+='<div><span class="muted">通知の方法</span><label class="check"><input type="checkbox" id="nPush"'+(n.push?' checked':'')+'><span>アプリに通知</span></label><label class="check"><input type="checkbox" id="nMail"'+(n.mail?' checked':'')+'><span>メールで通知</span></label></div></div>';
+    h+='<div class="row" style="margin-bottom:14px"><button class="btn ghost" data-ntest="1">通知のテスト</button></div>';
+    var f=list.filter(function(t){return !n.area||t.area===n.area});
+    h+='<div class="grid">'+f.map(function(t){return '<article class="card"><div class="row"><div class="avatar">'+t.name[0]+'</div><div><h3>'+t.name+' <span class="tag warn">新人</span></h3><span class="muted">'+t.area+'エリア・登録'+t.joined+'日前</span></div></div><p style="margin:0">'+t.note+'</p><div class="muted">'+menuNames(t)+'</div>'+(!recvOk(t)?'<div class="note" style="margin:0">いま予約を受け付けていません</div>':'')+(optLine(t)?'<div class="muted">'+optLine(t)+'</div>':'')+'<button class="btn" data-pick="'+t.id+'" style="align-self:flex-start">'+'予約する'+'</button></article>'}).join('')+'</div>';
+    if(!f.length)h+='<p class="muted">このエリアの新人はまだいません。登録されると通知します。</p>';
+  }
+  h+='<div class="muted" style="margin-top:12px">実際の通知は、メールやスマホのプッシュ通知で送ります。</div>';
+  return h;
+}
+function offerCust(){
+  if(!state.offers.length)return '';
+  var open=state.offers.filter(function(o){return o.st==='open'}).length;
+  if(state.plan!=='top')return '<h2>セラピストからのオファー</h2><div class="note">'+open+'件のオファーが届いています。プレミアム（'+yen(3980)+'）にすると、内容を見て予約できます。</div><button class="btn" data-tab="plan">会員プランを見る</button>';
+  return '<h2>セラピストからのオファー</h2><div class="grid">'+state.offers.map(function(o){
+    return '<article class="card"><div class="row" style="justify-content:space-between"><h3>'+esc(o.t)+'</h3><span class="tag '+(o.st==='open'?'warn':'ok')+'">'+(o.st==='open'?'オファー':o.st==='accepted'?'承諾済み':'辞退')+'</span></div><div>'+o.date+' '+o.slot+'</div><div class="muted">'+esc(o.m)+'</div><div class="price">'+yen(o.price)+'</div><div class="muted">'+esc(o.msg||'')+'</div>'+(o.st==='open'?'<div class="row"><button class="btn" data-oacc="'+o.id+'">承諾して予約する</button><button class="btn ghost" data-odec="'+o.id+'">辞退する</button></div>':'')+'</article>'}).join('')+'</div>';
+}
+function offerSec(){
+  var t=therapists[0];
+  var h='<h2>お客さんへのオファー</h2><p class="muted">お気に入りに登録してくれたお客さんに、日時と料金を決めて送れます。プレミアム会員のお客さんに届きます。</p>';
+  h+='<div class="form"><label>メニュー<select id="oMenu">'+t.menus.map(function(k){return '<option value="'+k+'">'+menus[k].label+'</option>'}).join('')+'</select></label><label>料金（円）<input id="oPrice" type="number" min="0" step="500" value="'+price(t,t.menus[0])+'"></label>';
+  h+='<label>日にち<select id="oDay">'+[0,1,2,3,4].map(function(i){return '<option value="'+i+'">'+dateLabel(i)+'</option>'}).join('')+'</select></label><label>開始時間<select id="oSlot">'+slots.filter(function(x){return inHours(t,x)}).map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label>';
+  h+='<label class="full">ひとこと<textarea id="oMsg" rows="2" maxlength="120" placeholder="例：先日はありがとうございました。この日が空いています"></textarea></label><div class="full"><button class="btn" data-osend="1">オファーを送る</button></div></div>';
+  if(state.offers.length)h+='<div class="muted" style="margin-top:8px">送ったオファー：'+state.offers.map(function(o){return esc(o.m)+' '+o.date+' '+o.slot+'（'+(o.st==='open'?'返事待ち':o.st==='accepted'?'承諾':'辞退')+'）'}).join('、')+'</div>';
+  return h;
+}
+function roomsView(){
+  var h='<div class="banner"><span class="tag warn">募集中</span><h2 style="margin:6px 0 4px">セラピスト募集中</h2><p style="margin:0">業務委託で働けるリラクゼーションのセラピストを募集しています。出勤日と時間は自分で決められます。</p></div>';
+  h+='<h2>働き方</h2><div class="grid">'+
+  [['報酬','施術料と出張費の全額が、セラピストの受取額です。システム使用料は、いまはありません。設けた場合も、お客さんが負担します。'],['施術する場所','セラピストが手配します。お客さんの希望も聞いたうえで、承認するときに確定します。自宅とラブホテルは使えません。'],['予約の受け方','リクエストを見て、承認か見送りを選べます。合わない予約は断れます。'],['安心のために','お客さんも本人確認済みです。入退室の記録、通報、緊急連絡のボタンがあります。']].map(function(x){return '<article class="card"><h3>'+x[0]+'</h3><p style="margin:0">'+x[1]+'</p></article>'}).join('')+'</div>';
+  h+='<h2>応募の条件</h2><ul class="rules"><li>18歳以上で、身分証による本人確認ができる方</li><li>性的なサービスを行わないこと</li><li>マッサージ・リラクゼーションの経験、または研修を受ける意思があること</li><li>業務委託の契約内容に同意できること</li></ul>';
+  h+='<h2>問い合わせ・応募</h2><p class="muted">内容を確認して、担当者からメールでご連絡します。</p><form id="pForm" class="form"><label>お名前（ニックネーム可）<input id="pName" required maxlength="40"></label><label>活動エリア<select id="pArea">'+areaOpts('')+'</select></label>';
+  h+='<label>あなたの性別<select id="pGender"><option value="f">女性</option><option value="m">男性</option></select></label><label>お受けするお客さん<select id="pAcc"><option value="any">女性・男性どちらでも</option><option value="f">女性のみ</option><option value="m">男性のみ</option></select></label><label>経験年数<select id="pYears"><option>未経験</option><option>1年未満</option><option>1〜3年</option><option>3年以上</option></select></label><label>連絡先メール<input id="pMail" type="email" required></label><label>紹介コード（あれば）<input id="pRef" maxlength="20" placeholder="例：RELA-T4Q9"></label>';
+  h+='<label class="full">対応できるメニュー・自己紹介<textarea id="pEq" rows="3" placeholder="ボディケア、アロマオイルなど。得意なことや資格があれば書いてください"></textarea></label>';
+  h+='<label class="full">施術に使う場所の予定<textarea id="pPlace" rows="2" placeholder="例：レンタルスペースを自分で借りる、ホテルを予約する など"></textarea></label>';
+  h+='<label class="check full"><input type="checkbox" id="pOk" required><span>18歳以上であること、性的なサービスを行わないこと、本人確認に協力することに同意します。</span></label>';
+  h+='<div class="full"><button class="btn" type="submit">応募・問い合わせを送る</button></div></form>';
+  if(state.applications.length){h+='<h2>応募の進み具合</h2><div class="grid">'+state.applications.map(function(a,i){
+    var st=a.stage||0,E=['応募','面談','本人確認','契約','公開'],
+    D=['応募を受け付けました。担当者がメールで日程を連絡します。','オンライン面談で、働き方・禁止事項・施術する場所の考え方を確認します。','身分証と顔写真（自撮り）を提出します。年齢と本人の一致を確認します。','業務委託契約書の内容を確認し、電子署名で同意します。','プロフィールと写真の確認が済み次第、「探す」に掲載されます。'],
+    steps='<div class="steps">'+E.map(function(n,j){return '<span class="step'+(j<=st?' on':'')+(j===st?' cur':'')+'">'+n+'</span>'}).join('')+'</div>';
+    return '<article class="card"><h3 data-n="1"></h3><span class="muted" data-m="1"></span>'+steps+'<p style="margin:0">'+(st>=4?'公開されました。お客さんから予約リクエストが届きます。':'いま：'+E[st]+'。'+D[st])+'</p>'+(st<4?'<div class="muted">次：'+E[st+1]+'</div><button class="btn ghost" data-astep="'+i+'">運営が次へ進める（デモ）</button>':'<span class="tag" style="align-self:flex-start">公開中</span>')+'</article>'}).join('')+'</div>'}
+  return h;
+}
+function simOut(){
+  var x=state.sim,r=x.rate/100,pm=PM[x.model];
+  var nl=x.cust*x.pl/100,ns=x.cust*x.ps/100,nt=Math.max(0,x.cust-nl-ns);
+  var fl=x.bk*x.price*0.30,fs=x.bk*x.price*0.15,fp=x.bk*x.price*0.10;
+  var rl=nl*fl,rs=ns*(fs+2980),rt=nt*(fp+3980);
+  var tm=x.ther*x.tm,tb=x.cust*x.bk*x.tpb,cf=x.cust*x.bk*550;
+  var gross=rl+rs+rt+tm+tb+cf,net=gross*(1-r);
+  var unit=(function(){var c=(x.pl/100*fl+x.ps/100*(fs+2980)+Math.max(0,1-x.pl/100-x.ps/100)*(fp+3980)+x.bk*x.tpb+x.bk*550)*(1-r);return c})();
+  var need=unit>0?Math.max(0,Math.ceil((1000000-x.ther*x.tm*(1-r))/unit)):0;
+  function row(a,b){return '<div><span>'+a+'</span><b>'+yen(Math.round(b))+'</b></div>'}
+  return '<div class="sum">'+row('お客さんのシステム使用料（施術の合計金額に対して15%・10%）',(rl+rs+rt-ns*2980-nt*3980))+row('お客さんの会員プランの月額',ns*2980+nt*3980)+row('セラピストの月額',tm)+row('セラピストのシステム使用料（予約ごと）',tb)+row('お客さんのシステム使用料の固定分（予約ごと550円）',cf)+'<div style="border-top:1px solid var(--line);padding-top:6px"><span>決済手数料を引く前</span><b>'+yen(Math.round(gross))+'</b></div><div><span><b>運営に残る月収入（決済手数料'+x.rate+'%を引いた額）</b></span><b class="price">'+yen(Math.round(net))+'</b></div></div><div class="note">月100万円に必要なお客さんの人数（上の構成・予約回数のまま）：<b>約'+need+'人</b>。いまの人数は'+x.cust+'人です。</div><div class="muted">無料期間が終わったあとの月の数字です。消費税、サーバー・本人確認サービス・広告の費用、未入金や返金は入っていません。</div>';
+}
+function simView(){
+  var x=state.sim;
+  function num(k,l,u,st){return '<label>'+l+'<input type="number" inputmode="numeric" min="0"'+(st?' step="'+st+'"':'')+' data-sim="'+k+'" value="'+x[k]+'"><span class="muted">'+u+'</span></label>'}
+  var h='<h2>収益の試算</h2><p class="muted">人数や料金を動かして、運営に残る月の収入を確かめられます。手数料は施術料にだけかかり、出張費にはかかりません。</p><div class="form">'+
+  num('cust','お客さんの人数','人')+num('ps','うちスタンダード（月額¥2,980・手数料15%）','%')+'<label>プレミアム<span class="muted">残り全員（月額¥3,980・手数料10%）</span></label>'+num('bk','1人あたりの月の予約回数','回')+num('price','施術料の平均','円',500)+num('ther','セラピストの人数','人')+
+  num('tm','セラピストの月額（使わない場合は0）','円',100)+num('tpb','セラピストのシステム使用料（予約1件）','円',100)+
+  '<label>決済手数料<select data-sim="rate"><option value="3.6"'+(x.rate===3.6?' selected':'')+'>3.6%</option><option value="5.5"'+(x.rate===5.5?' selected':'')+'>5.5%</option></select></label></div><div id="simOut" style="margin-top:14px">'+simOut()+'</div>';
+  return h;
+}
+function tm(d){return (d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function adminView(){
+  var open=state.reports.filter(function(r){return !r.done}).length,owedList=state.bookings.filter(function(b){return b.cancel&&b.cancel.bill&&!b.cancel.billPaid});
+  var h='<h2>運営の確認画面（デモ）</h2><p class="muted">運営が、通報・禁止ワード・応募・写真・物件・未払いを確認する画面です。実際の運営では、運営の担当者だけが開けるようにします。</p>';
+  h+='<div class="sum"><div><span>未対応の通報</span><b class="price">'+open+'件</b></div><div><span>禁止ワードで止めた送信</span><b class="price">'+state.flags.length+'件</b></div><div><span>確認待ちの応募</span><b class="price">'+state.applications.filter(function(a){return (a.stage||0)<4}).length+'件</b></div><div><span>確認待ちの物件</span><b class="price">'+state.props.filter(function(x){return x.st==='pending'}).length+'件</b></div><div><span>未払いのご請求</span><b class="price">'+owedList.length+'件</b></div></div>';
+  h+='<h2>NGの状況</h2><div class="sum"><div><span>お客さんがNGにしたセラピスト</span><b class="price">'+state.ngT.length+'人</b></div><div><span>セラピストがNGにしたお客さん</span><b class="price">'+state.ngC.length+'人</b></div>'+(state.ngLog.length?state.ngLog.slice(0,8).map(function(l){return '<div class="muted">'+tm(l.at)+'　'+l.by+'が、'+esc(l.who)+'をNG（理由：'+esc(l.r)+'）</div>'}).join(''):'<div class="muted">まだありません。</div>')+'<div class="muted">NGは、相手には知らせません。理由は、運営だけが見ます。「不快・不安を感じた」が多い人は、運営が確認します。</div></div>';
+  h+='<h2>会員プランの入金確認</h2><div class="sum"><div><span>Kさん（サンプル）</span><b class="price">'+(state.pr?({std:'スタンダード',top:'プレミアム'}[state.pr.plan])+'の入金待ち':'入金待ちなし')+'</b></div>'+(state.until?'<div class="muted">いまのプランの期限：'+ymd(state.until)+'（あと'+daysLeft()+'日）</div>':'<div class="muted">有料プランの期限なし（'+(trialOn()?'お試し中・'+ymd(state.trialEnd)+'まで':state.trialEnd?'お試し終了':'お試し前')+'）</div>')+'<div class="muted">通帳で入金を確かめてから、押します。期限は、入金を確認した日から1か月後の前日までです（期限の前に入金があれば、期限の翌日から1か月）。</div>'+(state.pr?'<div class="row"><button class="btn" data-planok="1">入金を確認した</button></div>':'')+'</div>';
+  h+='<h2>お客さんの手数料</h2><div class="sum"><div><span>いまの設定</span><span class="tag '+(state.custFee?'ok':'')+'">'+(state.custFee?'あり（スタンダード15%・プレミアム10%）':'なし（無料）')+'</span></div><div class="muted">なしのときは、お客さんは、施術料などを当日セラピストに払うだけです。あとから、決済が使えるようになったら、ありに切り替えます。</div><div class="row"><button class="btn ghost" data-custfee="1">'+(state.custFee?'なしにする':'ありにする')+'</button></div></div>';
+  h+='<h2>お客さんの本人確認</h2><div class="sum"><div><span>Kさん（サンプル）</span><span class="tag '+(state.me.kyc==='ok'?'ok':state.me.kyc==='review'?'warn':'')+'">'+(state.me.kyc==='ok'?'本人確認済み':state.me.kyc==='review'?'確認待ち':'未提出')+'</span></div><div class="muted">身分証の画像は、本人確認の事業者が預かります。運営は、結果と、確認できなかった理由だけを見ます。</div>'+(state.me.kyc==='review'?'<div class="row"><button class="btn" data-kycok="1">承認する</button></div>':'')+'</div>';
+  h+='<h2>紹介</h2><div class="sum"><div><span>お客さんの紹介（登録・初回完了）</span><b class="price">'+state.ref.count+'人</b></div><div><span>セラピストの紹介（公開）</span><b class="price">'+state.tref.count+'人</b></div><div><span>紹介コード付きの応募</span><b class="price">'+state.applications.filter(function(a){return a.ref}).length+'件</b></div></div><div class="muted">同じ端末や同じ人の複数登録による紹介は、運営が確認して特典を取り消します。</div>';
+  h+='<h2>通報</h2>';
+  h+=state.reports.length?'<div class="grid">'+state.reports.map(function(r,i){var t=therapists.filter(function(x){return x.id===r.tid})[0];return '<article class="card"><div class="row" style="justify-content:space-between"><b>'+(t?esc(t.name):'—')+'</b><span class="tag '+(r.done?'ok':'warn')+'">'+(r.done?'対応済み':'未対応')+'</span></div><div class="muted">'+tm(r.at)+'</div><div>'+esc(r.reason)+'</div>'+(r.done?'':'<div class="row"><button class="btn" data-rdone="'+i+'">対応済みにする</button>'+(t?'<button class="btn danger" data-aban="'+t.id+'">'+(t.banned?'利用停止を解除':'利用を停止する')+'</button>':'')+'</div>')+'</article>'}).join('')+'</div>':'<p class="muted">通報はありません。</p>';
+  h+='<h2>禁止ワードで止めた送信</h2>';
+  h+=state.flags.length?'<div class="grid">'+state.flags.slice(0,20).map(function(f){return '<article class="card"><div class="muted">'+tm(f.at)+'・'+esc(f.where)+'</div><div>「'+esc(f.text)+'」</div></article>'}).join('')+'</div>':'<p class="muted">止めた送信はありません。繰り返す人は、利用停止の対象にします。</p>';
+  h+='<h2>セラピストの応募</h2>';
+  h+=state.applications.length?'<div class="grid">'+state.applications.map(function(a,i){var E=['応募','面談','本人確認','契約','公開'],st=a.stage||0;return '<article class="card"><b>'+esc(a.name)+'</b><span class="muted">'+esc(a.area)+'・'+esc(a.years)+(a.ref?'・紹介コード '+esc(a.ref):'')+'</span><div class="steps">'+E.map(function(n,j){return '<span class="step'+(j<=st?' on':'')+(j===st?' cur':'')+'">'+n+'</span>'}).join('')+'</div>'+(st<4?'<button class="btn ghost" data-astep="'+i+'">次へ進める（'+E[st]+'→'+E[st+1]+'）</button>':'<span class="tag ok">公開中</span>')+'</article>'}).join('')+'</div>':'<p class="muted">応募はありません。</p>';
+  h+='<h2>写真の審査</h2>';
+  var th=therapists[0],ph=state.photos.map(function(u,i){return '<div class="thumb"><img src="'+u+'" alt="セラピストの写真"><button class="btn danger" data-aphdel="'+i+'">却下して削除</button></div>'}).join(''),cp=state.me.photos.map(function(u,i){return '<div class="thumb"><img src="'+u+'" alt="お客さんの写真"><button class="btn danger" data-acphdel="'+i+'">却下して削除</button></div>'}).join('');
+  h+=(ph||cp)?(ph?'<div class="muted">セラピスト（'+esc(th.name)+'）</div><div class="thumbs">'+ph+'</div>':'')+(cp?'<div class="muted">お客さん</div><div class="thumbs">'+cp+'</div>':''):'<p class="muted">確認する写真はありません。露出が多い写真、他人の写真は却下します。</p>';
+  h+='<h2>許可付きの物件</h2>';
+  h+='<div class="grid">'+state.props.map(function(x){return '<article class="card"><b>'+esc(x.name)+'</b><span class="muted">'+esc(x.area)+'・'+esc(x.by)+'</span><span class="tag '+(x.st==='ok'?'ok':x.st==='ng'?'':'warn')+'" style="align-self:flex-start">'+(x.st==='ok'?'運営確認済み':x.st==='ng'?'却下':'確認待ち')+'</span>'+(x.st==='pending'?'<div class="row"><button class="btn" data-papprove="'+x.id+'">確認済みにする</button><button class="btn danger" data-prej="'+x.id+'">却下する</button></div>':'')+'</article>'}).join('')+'</div>';
+  h+='<h2>未払いのご請求</h2>';
+  h+=owedList.length?'<div class="grid">'+owedList.map(function(b){return '<article class="card"><b>'+esc(b.t)+'の予約（'+esc(b.date)+'）</b><div>ご請求 '+yen(b.cancel.bill)+'</div><div class="muted">払われるまで、そのお客さんは新しい予約ができません</div></article>'}).join('')+'</div>':'<p class="muted">未払いはありません。</p>';
+  return h;
+}
+function safety(){
+  return '<h2>安全のしくみ</h2><p class="muted">個人同士が会うサービスなので、安全機能を最初から組み込みます。</p><div class="grid">'+
+  [['本人確認','セラピストも利用者も、身分証と顔の照合を済ませてから利用します。'],['年齢確認','18歳以上であることを確認できない方は予約できません。'],['場所の管理','施術する場所はセラピストが手配します。セラピストの自宅は不可で、住所は承認後に開示します。'],['アプリ内連絡のみ','連絡先の交換と、アプリ外での取引を禁止します。'],['許可付きの物件のみ','セラピストは、管理者から施術の許可を得て、運営が確認した物件でしか施術できません。'],['メッセージの自動チェック','卑猥な言葉や、連絡先の交換にあたる文は、送信できません。'],['入退室チェック','入室・退室を記録し、予定時刻を過ぎると運営に通知します。'],['通報とブロック','いつでも通報でき、違反があれば即時に利用を止めます。']].map(function(x){return '<article class="card"><h3>'+x[0]+'</h3><p style="margin:0">'+x[1]+'</p></article>'}).join('')+'</div>'+
+  '<h2>アプリを通して予約する理由</h2><div class="grid">'+[['レビューが付く','アプリ内の予約だけ、施術後に評価とコメントを残せます。実際の評価を見て選べます。'],['安全のしくみが使える','本人確認、入退室の記録、通報、緊急連絡は、アプリ内の予約だけが対象です。何かあったときに守られます。'],['予約しやすい','お気に入りの空き枠の通知や、セラピストからのオファーは、アプリ内だけです。'],['会員の特典','プレミアムの先行予約や新人の新着通知など、アプリ内でしか使えない特典があります。']].map(function(x){return '<article class="card"><h3>'+x[0]+'</h3><p style="margin:0">'+x[1]+'</p></article>'}).join('')+'</div>'+
+  '<h2>'+(state.role==='ther'?'困ったときの対応（セラピスト）':'施術をお受けできない場合')+'</h2>'+(state.role==='ther'?'<div class="note"><b>① 安全の確保・施術の中断</b><br>身体の危険、暴言、性的な要求、閉じ込められるおそれがあるときは、途中でも中断して、すぐに部屋から出ます。出られないときは、迷わず110番へ。相手を刺激しないよう、「体調が急変した」「急な連絡が入った」などの理由で出てかまいません。<br><br><b>② 運営へ連絡</b><br>安全な場所に移ってから、すぐ運営へ報告します（電話：070-2395-9365／メール：info@weblavo.com／電話の受付：10:00〜16:00。時間外は、メールで連絡してください）。<br><br><b>③ 記録を残す</b><br>時刻と、言われたことをメモします。物の汚れや破損は、拭く前に写真を撮ります（お客さんの体や顔は撮りません）。盗難のときは、物に触らず、そのままにします。<br><br><b>やってはいけない3つ</b><br>・その場での示談や、現金での返金（「今返せば許す」などに応じない）<br>・危険を感じているのに続けること（自分の安全が最優先です）<br>・SNSや口コミサイトに、トラブルの内容を書くこと<br><br><b>ケース別</b><br>お客さんのけが・体調不良：動かさず施術をやめます。意識がないときや強い痛みは119番へ、そのあと運営へ。／備品の汚れ・破損：こすらず、お客さん（ホテルならフロント）に謝って、写真を撮り、運営へ。／料金の未払い・返金の要求：言い合いをせず部屋を出て、運営へ。</div>':'<div class="note">次のようなときは、施術をお受けできない、または中断することがあります。<br>・泥酔している、多く飲酒している<br>・発熱（37.5度以上）、感染症、重い皮膚の病気、骨折・捻挫などのけががある<br>・妊娠中、または重い持病（心臓病・高血圧・脳の病気など）があり、医師の許可がない<br>・そのほか、セラピストが、続けるのは危険と判断したとき<br>申告の漏れやうそで起きた体調不良やけがについて、運営とセラピストは責任を負えません。<br>体調に不安があるときは、予約の「体調の確認」に、先に書いてください。</div>')+
+  '<h2>禁止事項</h2><ul class="rules"><li>性的なサービスの要求、提供、示唆</li><li>医療行為・「治る」などの効果をうたう表現</li><li>連絡先の交換、アプリ外での取引</li><li>撮影・録音、他の利用者への迷惑行為</li></ul>'+
+  '<div class="note">運営を始める前に、風営法や関連法令への該当性を弁護士か行政書士に確認してください。このページは試作で、法的な助言ではありません。</div>'+
+  '<div class="row"><button class="btn danger" data-report="1">問題を通報する（デモ）</button></div>';
+}
+function day0(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
+function ymd(d){return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'}
+function addMon(b){var y=b.getFullYear(),m=b.getMonth()+1,dd=b.getDate(),last=new Date(y,m+1,0).getDate();if(dd>last)return new Date(y,m,last);var e=new Date(y,m,dd);e.setDate(e.getDate()-1);return e}
+function planBase(){var t=day0(new Date());if(state.until&&day0(state.until)>=t){var b=day0(state.until);b.setDate(b.getDate()+1);return b}return t}
+function daysLeft(){return state.until?Math.round((day0(state.until)-day0(new Date()))/86400000):null}
+function planChk(){if(state.until&&daysLeft()<0){state.plan='light';state.until=null;state.expired=true}}
+function trialLeft(){return state.trialEnd?Math.round((day0(state.trialEnd)-day0(new Date()))/86400000):null}
+function trialOn(){return state.plan==='light'&&state.trialEnd&&trialLeft()>=0}
+function locked(){return !state.admin&&state.role!=='ther'&&state.plan==='light'&&state.trialEnd&&trialLeft()<0}
+function lockView(){return '<h2>お試しの期間が終わりました</h2><div class="note">お試し（無料・'+TRIAL_DAYS+'日間）が終わりました。続けて使うには、スタンダードかプレミアムを選んでください。選ぶまでは、セラピストを探すことと、予約はできません。プロフィールの確認、退会、データの削除の請求、運営への連絡は、これまでどおりできます。</div><div class="row"><button class="btn" data-tab="plan">プランを選ぶ</button></div>'}
+var GCU=['最初の画面で、使い方とルールに同意して、メールアドレスで会員登録します。カードの登録は、Stripeで行います','「探す」で、エリア・年齢・メニューを選びます','予算（施術料の上限）と並び順を選ぶと、その金額までのセラピストだけが出ます','気になるセラピストの「予約する」を押します','メニュー・日にち・時間・場所を選びます','体調で気をつけたいことがあれば、チェックします。見られるのは担当のセラピストだけです（運営での保存期間は5年）','あなたの性別と、希望するセラピストの性別（女性・男性・どちらでも）を設定します','はじめての方は、先に、本人確認（身分証の提出）が必要です','予約の前に、同意の確認にチェックします（性的なことをしない・スカウトをしない・連絡先を聞かない など）','内容を見て、予約リクエストを送ります。施術料などは、当日、セラピストへ直接払います','施術のあとは、安全の確認に答えます。「あった」と答えると、運営が確認します','本人確認が済むと、7日間は無料でお試しできます。そのあとは、スタンダードかプレミアムを選びます','合わなかったときは、「NGにする」。相手には知らせません'];
+var GTH=['最初の画面で、使い方とルールに同意して、メールアドレスで会員登録します。カードの登録は、Stripeで行います','プロフィールに、写真・自己紹介・メニュー・料金を入れます','あなたの性別と、お受けするお客さん（女性のみ・男性のみ・どちらでも）を設定します','予約を承認するたびに、システム使用料として550円を、カードでお支払いします（最初の1か月は無料）','予約リクエストが届いたら、内容を見ます','お客さんの体調の申告は、あなただけが見られます。撮影・コピー・共有はしないでください（運営での保存期間は5年）','入室方法を入れ、場所代の負担（全額・折半・自分）を選んで、承認します','お客さんを迎える前に、同意の確認にチェックします（性的なことをしない・料金以外の請求をしない・連絡先を交換しない など）','お支払いが済まないときは、承認できません','合わなかったお客さんは、「NGにする」。相手には知らせません'];
+function gvid(src,title,steps){return '<section class="card"><h3>'+title+'</h3><video controls playsinline preload="metadata" src="'+src+'" style="width:100%;max-width:360px;border-radius:12px;background:#111" onerror="this.outerHTML=\'<div class=note>動画は、公開したサイトで見られます。</div>\'"></video><ol class="rules">'+steps.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></section>'}
+function guideView(){
+  var h='<h2>使い方</h2><p class="muted">1分ほどの動画で、使い方を見られます。動画の中の画面は、見本です。</p><div class="banner"><b>安全にお使いいただくために</b><br>セラピストさんもお客さんも、安心して安全にお使いいただくために、ご協力をお願いします。ルールを守っていただくことが、みなさんの安心につながります。困ったときや不安なときは、がまんせず、すぐに運営へご連絡ください。</div><div class="grid">';
+  if(state.role!=='ther'||state.admin)h+=gvid('guide-customer.mp4','お客さん：予約のしかた',GCU);
+  if(state.role==='ther'||state.admin)h+=gvid('guide-therapist.mp4','セラピスト：予約の受けかた',GTH);
+  return h+'</div>'}
+function render(){
+  planChk();
+  if(!state.reg&&!state.admin){renderTabs();$('view').innerHTML=landing();return}
+  var al=allowedTabs().map(function(t){return t[0]});if(al.indexOf(state.tab)<0)state.tab=al[0];
+  renderTabs();
+  var v=(locked()&&(state.tab==='find'||state.tab==='msg'||state.tab==='book'))?lockView():state.tab==='guide'?guideView():state.tab==='find'?find():state.tab==='msg'?msgView():state.tab==='book'?book():state.tab==='plan'?plan():state.tab==='pro'?pro():state.tab==='rooms'?roomsView():state.tab==='sim'?simView():state.tab==='admin'?adminView():safety();
+  $('view').innerHTML=v;
+  if(state.tab==='rooms'){
+    var ns=document.querySelectorAll('[data-n]'),ms=document.querySelectorAll('[data-m]');
+    state.applications.forEach(function(a,i){ns[i].textContent=a.name;ms[i].textContent=a.area+'・'+a.years});
+    $('pForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      state.applications.push({name:$('pName').value,gender:$('pGender').value,acc:$('pAcc').value,area:$('pArea').value,years:$('pYears').value,ref:$('pRef').value.trim()});
+      toast('応募を送りました');render();
+    });
+  }
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var d=b.dataset,s=state.sel;
+  if(d.regsend){if(regOk()){state.signup.step=1;toast('確認のメールを送りました（デモ）');render()}}
+  else if(d.regpay){state.role=state.signup.role;state.reg=true;state.tab='';toast('会員登録が済みました');render();window.scrollTo(0,0)}
+  else if(d.role){state.role=d.role==='none'?(state.role==='ther'?'cust':'ther'):d.role;state.tab='';render();window.scrollTo(0,0)}
+  else if(d.tab){state.tab=d.tab;render();window.scrollTo(0,0)}
+  else if(d.pick){var tp0=therapists.filter(function(x){return x.id===d.pick})[0];if(tp0&&ngHid(tp0)){toast('このセラピストには、予約リクエストを送れません');return}if(tp0&&gHid(tp0)){toast('性別の希望が合わないため、予約リクエストを送れません');return}if(tp0&&!recvOk(tp0)){toast('このセラピストは、いま予約を受け付けていません');return}if(tp0&&hidNew(tp0)){toast('登録から30日間は、プレミアムの方だけが予約できます');return}s.t=d.pick;s.pa='';s.ext=0;s.opts=[];s.rush=false;s.agree=false;s.agrs=[];state.tab='book';render();window.scrollTo(0,0)}
+  else if(d.astep){var ap=state.applications[Number(d.astep)];ap.stage=Math.min(4,(ap.stage||0)+1);toast(['','面談が済みました','本人確認が済みました','契約が済みました','公開されました'][ap.stage]);render()}
+  else if(d.nowext){therapists[0].nowSince=Date.now();toast('受付をあと3時間、続けます');render()}
+  else if(d.nowdemo){therapists[0].nowSince=Date.now()-10800000-1000;toast('3時間たちました');render()}
+  else if(d.refsend){var sk=d.refk,sc=(sk==='t'||sk==='tc')?state.tref.code:state.ref.code,su='https://（本番のURL）/'+(sk==='t'?'apply':'')+'?ref='+sc;
+    var sm=(sk==='t'?'Relamatchでセラピストとして働きませんか？下のリンクから応募できます。\n':'Relamatchを使ってみませんか？下のリンクから登録できます。\n')+su+'\n紹介コード：'+sc;
+    if(d.refsend==='line')window.open('https://line.me/R/msg/text/?'+encodeURIComponent(sm),'_blank');
+    else if(d.refsend==='mail')window.location.href='mailto:?subject='+encodeURIComponent('Relamatchのご紹介')+'&body='+encodeURIComponent(sm);
+    else if(navigator.share){navigator.share({title:'Relamatch',text:sm}).catch(function(){})}
+    else toast('この端末では共有ボタンが使えません。「リンクをコピー」を使ってください')}
+  else if(d.refcopy){var rl='https://（本番のURL）/'+(d.refcopy==='t'?'apply':'')+'?ref='+(d.refcopy==='t'||d.refcopy==='tc'?state.tref.code:state.ref.code);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(rl).then(function(){toast('リンクをコピーしました')}).catch(function(){toast('コピーできませんでした')})}else toast('コピーできませんでした')}
+  else if(d.refuse){var rv=($('refIn').value||'').trim().toUpperCase();if(!/^RELA-[A-Z0-9]{4}$/.test(rv)){toast('紹介コードの形式が違います（例：RELA-AB12）');return}if(rv===state.ref.code){toast('自分のコードは使えません');return}if(state.ref.used){toast('紹介コードは1回だけ使えます');return}state.ref.used=rv;state.ref.coupon+=500;toast('紹介コードを使いました。次の予約のシステム使用料から '+yen(500)+' 引きます');render()}
+  else if(d.kycsub){state.me.kyc='review';toast('身分証を受け付けました');render()}
+  else if(d.tpreq){state.tp.topup=Number($('tpAmt').value)||550;toast('お支払い画面（Stripe）を表示しました');render()}
+  else if(d.tpcancel){state.tp.topup=0;render()}
+  else if(d.tpwd){var wr=wdRefund();state.tp.wd={bal:state.tp.bal||0,refund:wr,done:false};toast('退会を申し込みました');render()}
+  else if(d.tpwdok){var w=state.tp.wd;if(w.refund>0)led('退会の返金（振込手数料を引いた額）',-w.bal);else if(w.bal>0)led('退会（少額のため返金なし）',-w.bal);state.tp.bal=0;state.tp.credit=0;w.done=true;toast('返金を記録しました');render()}
+  else if(d.tpok){var ta=state.tp.topup;state.tp.bal=(state.tp.bal||0)+ta;led('チャージ（カード）',ta);state.tp.topup=0;toast('決済を確認しました。残高に加えました');render()}
+  else if(d.custfee){state.custFee=!state.custFee;toast(state.custFee?'お客さんの手数料を、ありにしました':'お客さんの手数料を、なしにしました');render()}
+  else if(d.kycok){state.me.kyc='ok';if(!state.trialEnd){var te=day0(new Date());te.setDate(te.getDate()+TRIAL_DAYS-1);state.trialEnd=te}toast('本人確認が済みました。お試し（無料）が始まりました');render()}
+  else if(d.tdemo){var t2=day0(new Date());t2.setDate(t2.getDate()+Number(d.tdemo));state.trialEnd=t2;render()}
+  else if(d.refdemo){state.ref.count++;state.ref.coupon+=500;state.ref.list.unshift(new Date());toast('お友だちが施術を終えました。割引 '+yen(500)+' が加わりました');render()}
+  else if(d.trefuse){var tv=($('trefIn').value||'').trim().toUpperCase();if(!/^RELA-[A-Z0-9]{4}$/.test(tv)){toast('紹介コードの形式が違います（例：RELA-AB12）');return}if(tv===state.tref.code){toast('自分のコードは使えません');return}if(state.tref.used){toast('紹介コードは1回だけ使えます');return}state.tref.used=tv;state.tp.credit=(state.tp.credit||0)+PM.per.p;toast('紹介コードを使いました。使用料のクレジット '+yen(PM.per.p)+' が付きました');render()}
+  else if(d.trefcdemo){state.tref.ccount++;state.tp.credit=(state.tp.credit||0)+PM.per.p;led('紹介のクレジット',PM.per.p);toast('紹介したお客さんが施術を終えました。使用料のクレジット '+yen(PM.per.p)+' が加わりました');render()}
+  else if(d.trefdemo){state.tref.count++;state.tp.credit=(state.tp.credit||0)+PM.per.p*2;led('紹介のクレジット',PM.per.p*2);toast('紹介した人が公開されました。使用料のクレジット '+yen(PM.per.p*2)+' が加わりました');render()}
+  else if(d.rdone){state.reports[Number(d.rdone)].done=true;toast('対応済みにしました');render()}
+  else if(d.aban){var bt=therapists.filter(function(x){return x.id===d.aban})[0];bt.banned=!bt.banned;toast(bt.banned?'利用を停止しました。予約を受け付けない状態になります':'利用停止を解除しました');render()}
+  else if(d.aphdel){state.photos.splice(Number(d.aphdel),1);toast('写真を却下しました');render()}
+  else if(d.acphdel){state.me.photos.splice(Number(d.acphdel),1);toast('写真を却下しました');render()}
+  else if(d.prej){state.props.forEach(function(x){if(String(x.id)===d.prej)x.st='ng'});toast('却下しました');render()}
+  else if(d.tppay){state.tp.paid=true;toast('今月分を確認しました。予約を受けられます');render()}
+  else if(d.tpnext){state.tp.paid=false;toast('翌月になりました。今月分が未払いです');render()}
+  else if(d.tpm){state.tp.model=d.tpm;render()}
+  else if(d.tpadv){state.tp.left=Math.max(0,state.tp.left-1);toast(state.tp.left?'無料期間はあと'+state.tp.left+'か月です':'無料期間が終わりました');render()}
+  else if(d.nowgo){state.now.open=true;render()}
+  else if(d.nowpick){var np=d.nowpick.split('|'),tp1=therapists.filter(function(x){return x.id===np[0]})[0];s.t=np[0];s.pa=state.now.area;s.d=-1;s.s=np[1];s.ext=0;s.opts=[];s.agree=false;s.agrs=[];s.rush=true;state.tab='book';render();window.scrollTo(0,0)}
+  else if(d.opt){s.opts=s.opts||[];var oi=s.opts.indexOf(d.opt);if(oi>-1)s.opts.splice(oi,1);else s.opts.push(d.opt);render()}
+  else if(d.ext){s.ext=Number(d.ext);render()}
+  else if(d.menu){s.m=d.menu;render()}
+  else if(d.day){s.d=Number(d.day);render()}
+  else if(d.slot){s.s=d.slot;render()}
+  else if(d.ptype){s.p=d.ptype;render()}
+  else if(b.id==='bSend'){
+    if(owed()>0){toast('お支払いが済んでいない分があるため、予約できません');return}
+    var tchk=therapists.filter(function(x){return x.id===s.t})[0];
+    if(ngHid(tchk)){toast('このセラピストには、予約リクエストを送れません');return}
+    if(km(tchk.home||tchk.area,s.pa||tchk.area)>20&&!farOk(tchk)){toast('このセラピストは遠方を受け付けていません');return}
+    if(openSlots(tchk,keyOf(s.d)).indexOf(s.s)<0){toast('その日時は予約できません。別の時間を選んでください');return}
+    if(BAD.test(s.pn)){toast('自宅・ラブホテルは指定できません。別の場所を入力してください');return}
+    var ng0=chk(s.msg||'','予約の相談内容')||chk(s.pn||'','予約の場所の希望');if(ng0){toast(ng0);return}
+    var t=therapists.filter(function(x){return x.id===s.t})[0],m=menus[s.m],ex=extOk(t)?(s.ext||0):0,osm=optSum(t,s.opts),opn=(s.opts||[]).filter(function(k){return optOn(t,k)}).map(function(k){return OPTS.filter(function(x){return x.k===k})[0].l.replace(/（.*）/,'')}),pp=price(t,s.m)+ex/30*extFee(t)+osm,far=(km(t.home||t.area,s.pa||t.area)>20),night=NIGHT.indexOf(s.s)>-1,cons=far||night,tr=cons?0:((s.pa||t.area)===t.area?travelOf(t).same:travelOf(t).other);
+    state.bookings.unshift({cn:cnText(),t:t.name,tid:t.id,m:m.label+(ex?'＋延長'+ex+'分':'')+(opn.length?'＋'+opn.join('・'):'')+(s.rush?'（今から）':''),price:pp,travel:tr,total:pp+tr+Math.max(0,Math.round(pp*rate())-state.ref.coupon),sf:Math.max(0,Math.round(pp*rate())-state.ref.coupon),date:dateLabel(s.d),dk:keyOf(s.d),mins:MIN[s.m]+ex+15*opn.length,slot:s.s,ptype:s.p,pnote:s.pn,status:cons?'consult':'pending',msg:cons?(s.msg||''):'',est:cons?mkEst(t,(s.pa||t.area),night,far):null,addr:'',reason:'',rating:0});
+    if(state.ref.coupon){state.ref.coupon=0}
+    s.agree=false;s.agrs=[];s.cn=null;s.msg='';s.ext=0;s.opts=[];s.rush=false;toast(cons?'出張費・交通費の相談を送りました':'予約リクエストを送りました');render();
+  }
+  else if(d.cancel){state.bookings.splice(Number(d.cancel),1);toast('キャンセルしました');render()}
+  else if(d.ok){
+    if(!recvOk(therapists[0])){toast('いま承認できません（アカウントが停止されています）');return}
+    if(!canFee()){toast('チャージ残高が足りません。先に、チャージしてください');return}
+    var i=Number(d.ok),v=$('addr'+i).value.trim();
+    if(!v){toast('入室方法を入力してください');return}
+    if(BAD.test(v)){toast('自宅・ラブホテルは指定できません。見送るか、別の場所にしてください');return}
+    var vf0=Number(($('vf'+i)||{}).value)||0,vsk=($('vs'+i)||{}).value||'cust',vf=vshare(vf0,vsk),bk0=state.bookings[i];if(vf0>30000){toast('場所代は30,000円までです');return}
+    if(vf>30000){toast('場所代は30,000円までです');return}
+    payFee(bk0);
+    bk0.addr=propText(i)+'／'+v;
+    if(vf>0){bk0.venue=vf;bk0.vfull=vf0;bk0.vsh=vsk;var vd=vpDecide(bk0,vf,($('vp'+i)||{}).value);bk0.vpay=vd.v;bk0.vreason=vd.r;bk0.total+=vf;bk0.status='quoted';toast('場所代を添えて、お客さんに確認を送りました');render();return}
+    bk0.status='approved';toast('承認しました。お客さんに場所を送りました');render();
+  }
+  else if(d.no){var j=Number(d.no);state.bookings[j].status='declined';state.bookings[j].reason='日程または場所の都合が合わないため';toast('見送りました');render()}
+  else if(d.quote&&!recvOk(therapists[0])){toast('いま見積を送れません（アカウントが停止されています）')}
+  else if(d.quote&&!canFee()){toast('チャージ残高が足りません。先に、チャージしてください')}
+  else if(d.quote){var qi=Number(d.quote),qv=Number($('qt'+qi).value),qa=$('addr'+qi).value.trim(),bk=state.bookings[qi];
+    if(!(qv>0)){toast('出張費の見積額を入力してください');return}
+    if(!qa){toast('入室方法を入力してください');return}
+    if(BAD.test(qa)){toast('自宅・ラブホテルは指定できません');return}
+    var qf0=Number(($('vf'+qi)||{}).value)||0,qvf=vshare(qf0,($('vs'+qi)||{}).value||'cust');if(qf0>30000){toast('場所代は30,000円までです');return}
+    payFee(bk);
+    bk.venue=qvf>0?qvf:0;bk.vfull=qf0;bk.vsh=($('vs'+qi)||{}).value||'cust';var vd2=vpDecide(bk,qvf,($('vp'+qi)||{}).value);bk.vpay=vd2.v;bk.vreason=vd2.r;bk.travel=qv;bk.addr=propText(qi)+'／'+qa;bk.total=bk.price+qv+qvf+Math.round(bk.price*rate());bk.status='quoted';toast('見積を送りました');render()}
+  else if(d.accept){var ab=state.bookings[Number(d.accept)];ab.status='approved';if(ab.venue&&ab.vpay==='pre'){ab.venuePaid=true;toast('場所代 '+yen(ab.venue)+' を前払いして、確定しました（デモ）')}else if(ab.venue)toast('確定しました。場所代は当日、セラピストに直接お支払いください');else toast('確定しました');render()}
+  else if(d.ccancel){var cb=state.bookings[Number(d.ccancel)],cwv=$('cw'+d.ccancel).value;cb.cancel=cancelCalc(cb,cwv);if(cwv==='early')refundFee(cb);cb.status='declined';cb.reason='お客さんがキャンセルしました（'+CW[cwv]+'）';toast(cb.cancel.bill?'キャンセルしました。ご請求は '+yen(cb.cancel.bill)+' です':'キャンセルしました。費用はかかりません');render()}
+  else if(d.tcancel){var tb=state.bookings[Number(d.tcancel)],tpd=0;tb.cancel={when:'t',tcan:true,vbear:0,fee:0,venueKept:0,travelKept:0,get:0,sk:0,bill:0,total:0,refund:0};tb.status='declined';tb.reason='セラピストの都合でキャンセルしました';toast('キャンセルしました。お客さんに費用はかかりません');render()}
+  else if(d.refuse){var rb=state.bookings[Number(d.refuse)];rb.status='declined';refundFee(rb);rb.reason='お客さんが辞退しました';toast('辞退しました');render()}
+  else if(d.ngask){state.ngAsk=d.ngask;render()}
+  else if(d.ngno){state.ngAsk=null;render()}
+  else if(d.ngok){var kk=d.ngok.split(':'),rs=($('ngR')||{}).value||'その他';
+    if(kk[0]==='c'){if(state.ngT.indexOf(kk[1])<0)state.ngT.push(kk[1]);var fi2=state.favs.indexOf(kk[1]);if(fi2>-1)state.favs.splice(fi2,1);var tn=therapists.filter(function(x){return x.id===kk[1]})[0];state.ngLog.unshift({by:'お客さん',who:tn?tn.name:kk[1],r:rs,at:new Date()});toast('NGにしました。相手には知らせません')}
+    else{var bi=Number(kk[1]),bb=state.bookings[bi];if(bb&&bb.status!=='done'){bb.status='declined';bb.reason='日程または場所の都合が合わないため'}if(state.ngC.indexOf('k1')<0)state.ngC.push('k1');state.ngLog.unshift({by:'セラピスト',who:'Kさん（サンプル）',r:rs,at:new Date()});toast('NGにしました。相手には知らせません')}
+    state.ngAsk=null;render()}
+  else if(d.ngundo){var uu=d.ngundo.split(':');if(uu[0]==='c'){var ui=state.ngT.indexOf(uu[1]);if(ui>-1)state.ngT.splice(ui,1)}else{state.ngC=[]}toast('NGを解除しました');render()}
+  else if(d.fav){var fi=state.favs.indexOf(d.fav);if(fi>-1)state.favs.splice(fi,1);else state.favs.push(d.fav);render()}
+  else if(d.msgto){state.chatT=d.msgto;state.tab='msg';render();window.scrollTo(0,0)}
+  else if(d.msend){var mx=$('mText').value.trim();if(!mx){toast('メッセージを入力してください');return}var mg=chk(mx,'メッセージ');if(mg){toast(mg);return}(state.msgs[state.chatT]=state.msgs[state.chatT]||[]).push({f:'c',x:mx});toast('送りました');render()}
+  else if(d.reply){var rx=$('rText').value.trim();if(!rx){toast('返信を入力してください');return}var rg=chk(rx,'返信');if(rg){toast(rg);return}(state.msgs.t1=state.msgs.t1||[]).push({f:'t',x:rx});toast('返信しました');render()}
+  else if(d.padd){
+    var pn=$('ppName').value.trim(),pb=$('ppBy').value.trim();
+    if(!pn||!pb){toast('物件名と許可の確認方法を入力してください');return}
+    if(!$('ppOk').checked){toast('管理者の許可を得ていることにチェックしてください');return}
+    if(BAD.test(pn)){toast('自宅・ラブホテルは登録できません');return}
+    state.props.push({id:Date.now(),name:pn,area:$('ppArea').value,by:pb,st:'pending'});toast('登録しました。運営の確認をお待ちください');render()}
+  else if(d.papprove){state.props.forEach(function(x){if(String(x.id)===d.papprove)x.st='ok'});toast('運営が確認しました');render()}
+  else if(d.pdel){state.props=state.props.filter(function(x){return String(x.id)!==d.pdel});render()}
+  else if(d.calnav){var cc=state.cal,nm=cc.m+Number(d.calnav);cc.y+=Math.floor(nm/12);cc.m=((nm%12)+12)%12;render()}
+  else if(d.calday){state.cal.sel=d.calday;render()}
+  else if(d.sched){var ks=state.cal.sel,cl=(state.sched[ks]=state.sched[ks]||[]),ix=cl.indexOf(d.sched);if(ix>-1)cl.splice(ix,1);else cl.push(d.sched);cl.sort(function(a,b){return hourOf(a)-hourOf(b)});render()}
+  else if(d.schedoff){state.sched[state.cal.sel]=[];render()}
+  else if(d.schedall){state.sched[state.cal.sel]=slots.filter(function(x){return inHours(therapists[0],x)&&takenSlots('t1',state.cal.sel).indexOf(x)<0});render()}
+  else if(d.schedwk){
+    var sd=state.cal.sel,wd=new Date(sd+'T00:00:00').getDay(),src=(state.sched[sd]||[]).slice(),todayK=fmt(new Date());
+    for(var dd=1;dd<=31;dd++){var dt=new Date(state.cal.y,state.cal.m,dd);if(dt.getMonth()!==state.cal.m)break;var kk=fmt(dt);if(dt.getDay()===wd&&kk>=todayK&&kk!==sd){var tkx=takenSlots('t1',kk);state.sched[kk]=src.filter(function(x){return tkx.indexOf(x)<0})}}
+    toast('同じ曜日に反映しました');render()}
+  else if(d.ics){var ip=/p$/.test(d.ics),ib=state.bookings[parseInt(d.ics,10)],itx=buildIcs(ib,ip);
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(itx).then(function(){toast('予定をコピーしました。カレンダーアプリの取り込みに貼り付けてください')},function(){toast('コピーできませんでした。Googleカレンダーのボタンを使ってください')})}else toast('コピーできませんでした。Googleカレンダーのボタンを使ってください')}
+  else if(d.calimp){
+    var ev=parseIcs($('calImp').value);
+    if(!ev.length){toast('予定が見つかりませんでした。.icsの中身を貼り付けてください');return}
+    var cn=applyBusy(ev);toast(ev.length+'件の予定を取り込み、'+cn+'枠を休みにしました');render()}
+  else if(d.svsend){
+    var sd=d.svsend,tk=TPL[$(sd==='c'?'svTpl':'svTplP').value],tkk=$(sd==='c'?'svTpl':'svTplP').value,qt=$(sd==='c'?'svQ':'svQP').value.trim(),qs=tk.q;
+    if(tkk==='ask'){if(!qt){toast('質問の内容を入力してください');return}var sng=chk(qt,'アンケートの質問');if(sng){toast(sng);return}qs=[{k:'q',l:qt,t:'text'}]}
+    state.surveys.unshift({id:Date.now(),from:sd,to:sd==='c'?'t':'c',tid:sd==='c'?$('svTo').value:'t1',title:tk.name,q:qs,a:{},st:'open'});
+    toast('アンケートを送りました');render()}
+  else if(d.svans){
+    var sv=state.surveys.filter(function(x){return String(x.id)===d.svans})[0],ans={},any=false,bad='';
+    sv.q.forEach(function(q){
+      var nm='sv'+sv.id+'_'+q.k;
+      if(q.t==='text'){var v=$('svt'+sv.id+'_'+q.k).value.trim();if(v){var g=chk(v,'アンケートの回答');if(g)bad=g;ans[q.k]=v;any=true}}
+      else{var cs=[].slice.call(document.querySelectorAll('[name="'+nm+'"]:checked')).map(function(e){return e.value});if(cs.length){ans[q.k]=q.t==='multi'?cs:cs[0];any=true}}
+    });
+    if(bad){toast(bad);return}
+    if(!any){toast('1つ以上、回答してください');return}
+    sv.a=ans;sv.st='answered';
+    var badq=sv.priv?sv.q.filter(function(q){return q.safety&&ans[q.k]==='あった'}):[];
+    if(badq.length){state.reports.push({tid:sv.to==='c'?sv.tid:'',reason:(sv.to==='c'?'お客さんの回答：':'セラピストの回答：')+badq.map(function(q){return q.l.replace(/が、ありましたか$/,'')}).join(' / ')+(ans.note?'（'+ans.note+'）':''),at:new Date(),done:false});toast('「あった」の回答を、運営に届けました。確認します')}
+    else toast('回答を送りました');
+    render()}
+  else if(d.tpre){var tb=state.bookings[Number(d.tpre)];if(!agrAll(tb.tagr,TAGR.length)){toast('すべてにチェックしてください');return}tb.tpre=true;toast('確認を記録しました');render()}
+  else if(d.checkin&&!state.bookings[Number(d.checkin)].tpre){toast('セラピストの準備の確認が済むまで、お待ちください')}
+  else if(d.checkin){state.bookings[Number(d.checkin)].status='in';toast('入室を記録しました');render()}
+  else if(d.done){
+    var db=state.bookings[Number(d.done)],dt=therapists.filter(function(x){return x.id===(db.tid||'t1')})[0],dk2=svKey(db);
+    db.status='done';
+    if(dt&&dt.autoSurvey!==false&&!state.surveys.some(function(x){return x.auto===dk2})){
+      state.surveys.unshift({id:Date.now(),auto:dk2,from:'t',to:'c',tid:db.tid||'t1',title:TPL.post.name,q:TPL.post.q,a:{},st:'open'});
+      toast('お疲れさまでした。施術後アンケートが届きました');
+    }else toast('お疲れさまでした');
+    var sk=svKey(db)+':safe';
+    if(!state.surveys.some(function(x){return x.auto===sk+'c'})){
+      state.surveys.unshift({id:Date.now()+1,auto:sk+'c',from:'t',to:'c',tid:db.tid||'t1',priv:1,title:'安全の確認（運営だけに届きます）',q:safeQ('c'),a:{},st:'open'});
+      state.surveys.unshift({id:Date.now()+2,auto:sk+'t',from:'c',to:'t',tid:db.tid||'t1',bi:Number(d.done),priv:1,title:'安全の確認（運営だけに届きます）',q:safeQ('t'),a:{},st:'open'})}
+    render()}
+  else if(d.rate){var r=d.rate.split(':');state.bookings[Number(r[0])].rating=Number(r[1]);render()}
+  else if(d.rvsend){var rk=Number(d.rvsend),rb2=state.bookings[rk],rc=$('rv'+rk).value.trim(),rg2=chk(rc,'レビュー');if(rg2){toast(rg2);return}(state.reviews[rb2.tid||'t1']=state.reviews[rb2.tid||'t1']||[]).unshift({r:rb2.rating,c:rc||'（コメントなし）',d:'今日'});rb2.reviewed=true;toast('レビューを送りました');render()}
+  else if(d.rev){state.openRev[d.rev]=!state.openRev[d.rev];render()}
+  else if(d.plan){if(d.plan==='light'){state.plan='light';state.until=null;state.pr=null;state.sel.opts=[];toast('ライトに戻しました（日割りの返金はありません）')}else{state.pr={plan:d.plan};toast('お支払い画面（Stripe）を表示しました')}render()}
+  else if(d.prcancel){state.pr=null;render()}
+  else if(d.udemo){var u=day0(new Date());u.setDate(u.getDate()+Number(d.udemo));state.until=u;if(Number(d.udemo)<0){}render()}
+  else if(d.planok){var pr=state.pr;if(pr){var nb=planBase(),ne=addMon(nb);state.plan=pr.plan;state.until=ne;state.pr=null;state.expired=false;if(pr.plan!=='top')state.sel.opts=[];toast('入金を確認しました。'+ymd(ne)+'まで有効です')}render()}
+  else if(d.osend){
+    var th=therapists[0],om=$('oMenu').value,op=Number($('oPrice').value),omsg=$('oMsg').value.trim();
+    if(!(op>0)){toast('料金を入力してください');return}
+    var og=chk(omsg,'オファー');if(og){toast(og);return}
+    if(openSlots(th,keyOf(Number($('oDay').value))).indexOf($('oSlot').value)<0){toast('その日時は空いていません。カレンダーで空きを確認してください');return}
+    state.offers.unshift({id:Date.now(),tid:th.id,t:th.name,m:menus[om].label,price:op,date:dateLabel(Number($('oDay').value)),dk:keyOf(Number($('oDay').value)),mins:MIN[om],slot:$('oSlot').value,msg:omsg,st:'open'});
+    toast('オファーを送りました');render()}
+  else if(d.payowed){state.bookings.forEach(function(x){if(x.cancel&&x.cancel.bill)x.cancel.billPaid=true});toast('お支払いを確認しました。ご予約できます');render()}
+  else if(d.oacc){
+    if(owed()>0){toast('お支払いが済んでいない分があるため、お受けできません');return}
+    var o=state.offers.filter(function(x){return String(x.id)===d.oacc})[0],ot=therapists.filter(function(x){return x.id===o.tid})[0],otr=travelOf(ot).same;
+    state.bookings.unshift({t:ot.name,tid:ot.id,m:o.m,price:o.price,travel:otr,total:o.price+otr+Math.round(o.price*rate()),date:o.date,dk:o.dk,mins:o.mins,slot:o.slot,ptype:'any',pnote:'',status:'pending',msg:'',est:null,addr:'',reason:'',rating:0});
+    o.st='accepted';toast('オファーを承諾しました。セラピストの承認を待ちます');render()}
+  else if(d.odec){state.offers.forEach(function(x){if(String(x.id)===d.odec)x.st='declined'});toast('辞退しました');render()}
+  else if(d.ntest){var nn=newcomers().filter(function(t){return !state.notify.area||t.area===state.notify.area})[0];toast(nn?'新着：'+nn.name+'さん（'+nn.area+'）が登録しました':'このエリアの新人はまだいません')}
+  else if(d.medel){state.me.photos.splice(Number(d.medel),1);render()}
+  else if(d.phdel){state.photos.splice(Number(d.phdel),1);render()}
+  else if(d.msg){toast('メッセージ画面は試作版では省略しています')}
+  else if(d.mreport){var mt=therapists.filter(function(x){return x.id===state.chatT})[0]||therapists[0];state.reports.push({tid:mt.id,reason:$('mrReason').value,at:new Date(),done:false});toast('運営に通報しました。確認します')}
+  else if(d.report){state.reports.push({tid:'',reason:'緊急連絡・通報（予約中）',at:new Date(),done:false});toast('運営に通知しました（デモ）')}
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.dataset&&el.dataset.poptn){var pt=therapists[0];pt.opt=pt.opt||{};pt.opt[el.dataset.poptn]=pt.opt[el.dataset.poptn]||{};pt.opt[el.dataset.poptn].on=el.checked;render();return}
+  if(el.id==='fArea'){state.area=el.value;render()}
+  else if(el.id==='fMenu'){state.menu=el.value;render()}
+  else if(el.id==='fAge'){state.age=el.value;render()}
+  else if(el.id==='fBud'){state.budget=el.value;render()}
+  else if(el.id==='fSort'){state.sort=el.value;render()}
+  else if(el.id==='fFav'){state.favOnly=el.checked;render()}
+  else if(el.id==='mTo'){state.chatT=el.value;render()}
+  else if(el.id==='pfNote'){var ngn=checkText(el.value);if(ngn){toast(ngn);el.value=therapists[0].note}}
+  else if(el.id==='pfArea'){therapists[0].area=el.value}
+  else if(el.id==='pfHome'){therapists[0].home=el.value}
+  else if(el.id==='pfFar'){therapists[0].farOk=(el.value==='1')}
+  else if(el.id==='pfGender'){therapists[0].gender=el.value;render()}
+  else if(el.id==='pfAcc'){therapists[0].acc=el.value;toast('保存しました')}
+  else if(el.id==='pfAuto'){therapists[0].autoSurvey=(el.value==='1')}
+  else if(el.id==='pfExt'){therapists[0].extOk=(el.value==='1')}
+  else if(el.id==='pfFrom'||el.id==='pfTo'){
+    var th9=therapists[0],hr=hoursOf(th9).slice();
+    if(el.id==='pfFrom')hr[0]=Number(el.value);else hr[1]=Number(el.value);
+    if(hr[1]<hr[0]){toast('終了は開始より後の時間にしてください');render();return}
+    th9.hours=hr}
+  else if(el.dataset&&el.dataset.pfmenu){var t0=therapists[0],mk=el.dataset.pfmenu,mi=t0.menus.indexOf(mk);
+    if(el.checked&&mi<0){t0.menus.push(mk);msort(t0.menus)}
+    else if(!el.checked&&mi>-1){if(t0.menus.length===1){el.checked=true;toast('メニューは1つ以上選んでください');return}t0.menus.splice(mi,1)}}
+  else if(el.id==='bArea'){state.sel.pa=el.value;render()}
+  else if(el.id==='phFile'){addPhotos(el.files)}
+  else if(el.id==='mePhFile'){addPhotos(el.files,state.me.photos,3)}
+  else if(el.id==='nArea'){state.notify.area=el.value;render()}
+  else if(el.id==='nPush'){state.notify.push=el.checked}
+  else if(el.id==='nMail'){state.notify.mail=el.checked}
+  else if(el.id==='pfNowOn'){therapists[0].nowOn=(el.value==='1');therapists[0].nowSince=Date.now();therapists[0].nowExpired=false;render()}
+  else if(el.id==='pfNowAt'){therapists[0].nowAt=el.value;therapists[0].nowSince=Date.now();render()}
+  else if(el.id==='nowArea'){state.now.area=el.value;state.now.open=false;render()}
+  else if(el.id==='nowH'){state.now.h=el.value;render()}
+  else if(el.id==='bPay'){state.payReg=el.value;render()}
+  else if(el.dataset&&el.dataset.cn!==undefined){var cd=state.sel.cn=state.sel.cn||{l:[],n:''};cd.l[Number(el.dataset.cn)]=el.checked}
+  else if(el.dataset&&el.dataset.agr){var ag=el.dataset.agr.split(':'),ix=Number(ag[1]);
+    if(ag[0]==='c'){var ss=state.sel;ss.agrs=ss.agrs||[];ss.agrs[ix]=el.checked;ss.agree=agrAll(ss.agrs,CAGR.length);render()}
+    else{var bb=state.bookings[Number(ag[2])];bb.tagr=bb.tagr||[];bb.tagr[ix]=el.checked;render()}}
+});
+document.addEventListener('input',function(e){
+  var el=e.target,t=therapists[0],n=Number(el.value)||0;
+  if(el.dataset&&el.dataset.sim){var sx=state.sim,k=el.dataset.sim;
+    if(k==='model'){sx.model=el.value;sx.tm=PM[el.value].m;sx.tpb=PM[el.value].p;render();return}
+    sx[k]=k==='rate'?parseFloat(el.value):Math.max(0,n);
+    if(k==='pl'||k==='ps'){sx.pl=Math.min(100,sx.pl);sx.ps=Math.min(100-sx.pl,sx.ps)}
+    $('simOut').innerHTML=simOut();return}
+  if(el.id==='bPlace')state.sel.pn=el.value;
+  else if(el.id==='bMsg')state.sel.msg=el.value;
+  else if(el.id==='bCn'){var cc=state.sel.cn=state.sel.cn||{l:[],n:''};cc.n=el.value}
+  else if(el.id==='pfName')t.name=el.value.trim()||'ミサキ';
+  else if(el.id==='pfYears')t.years=Math.max(0,n);
+  else if(el.id==='pfNote'){if(!checkText(el.value))t.note=el.value}
+  else if(el.id==='pfAge')t.age=Math.min(99,Math.max(18,n||18));
+  else if(el.id==='pfExtFee')t.extFee=Math.max(0,n);
+  else if(el.id==='meGender'){state.me.gender=el.value;toast('保存しました')}
+  else if(el.id==='mePref'){state.me.pref=el.value;toast('保存しました')}
+  else if(el.id==='meName'){var c1=checkText(el.value);if(c1)toast(c1);else state.me.name=el.value.trim()}
+  else if(el.id==='meIntro'){var c2=checkText(el.value);if(c2)toast(c2);else state.me.intro=el.value}
+  else if(el.id==='pfOptCap')t.optCap=Math.max(0,n);
+  else if(el.dataset&&el.dataset.popt){t.opt=t.opt||{};t.opt[el.dataset.popt]=t.opt[el.dataset.popt]||{};t.opt[el.dataset.popt].price=Math.max(0,n)}
+  else if(el.id==='pfCxSame')t.cxSame=Math.min(100,Math.max(0,n));
+  else if(el.id==='pfCxNo')t.cxNo=Math.min(100,Math.max(0,n));
+  else if(el.dataset&&el.dataset.pfprice){t.prices=t.prices||{};t.prices[el.dataset.pfprice]=Math.min(PMAX,Math.max(0,n))}
+  else if(el.id==='pfTrSame'){t.travel=t.travel||{same:1000,other:2000};t.travel.same=Math.max(0,n)}
+  else if(el.id==='pfTrOther'){t.travel=t.travel||{same:1000,other:2000};t.travel.other=Math.max(0,n)}
+});
+render();
+</script><script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body></html>
