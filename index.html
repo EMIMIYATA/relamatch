@@ -171,6 +171,7 @@ body.lp-on{background:#e8e0d5;padding-bottom:0}body.lp-on .wrap{max-width:680px;
 @media(prefers-reduced-motion:reduce){.lp-smoke,.lp-main>*{animation:none}}
 
 .lp-hero{background:#d9d0c4}.lp-hero-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:82% center}.lp-discover-cta,.lp-discover-login{display:block;text-align:center;text-decoration:none}.lp-discover-cta{margin:24px auto 12px;padding:15px;background:#756354;color:white!important;max-width:420px}.lp-discover-login{color:#706257!important;padding:8px}.lp-discover{text-align:center;padding:22px 0;border-top:1px solid #d8cfc4}.lp-discover h2{font-weight:500;margin:16px 0 22px}.lp-discover-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lp-discover-grid figure{margin:0;min-width:0}.lp-discover-grid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.lp-discover-grid figcaption{padding:10px 0;font-size:15px}.lp-discover-grid small{display:block;font-size:11px;color:#706257;margin-top:5px}#lp-start{scroll-margin-top:24px}
+.ph{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:8px;margin:0 0 16px;background:#e9e0d5}.ph.s{aspect-ratio:3/1}
 </style>
 
 <script>window.addEventListener('error',function(e){var d=document.getElementById('rl-err');if(!d){if(!document.body)return;d=document.createElement('pre');d.id='rl-err';d.style.cssText='white-space:pre-wrap;padding:12px;margin:0;background:#FBF6EE;color:#4A3F35;font:12px/1.6 monospace;border-bottom:1px solid #D8CFC4';document.body.insertBefore(d,document.body.firstChild)}d.textContent+='エラー：'+(e.message||'')+'（'+String(e.filename||'').split('/').pop()+' '+(e.lineno||'')+'行）\n'});</script>
@@ -189,7 +190,7 @@ body.lp-on{background:#e8e0d5;padding-bottom:0}body.lp-on .wrap{max-width:680px;
 <script>
 var yen=function(n){return '¥'+n.toLocaleString('ja-JP')};
 var therapists=[
- {id:'t1',gender:'f',acc:'any',age:28,joined:400,name:'ミサキ',area:'渋谷',years:6,menus:['body','head'],rating:4.8,reviews:42,note:'肩こり・首こりのボディケアが得意です。'},
+ {id:'t1',setupDone:true,areaTxt:'渋谷区・目黒区・港区',gender:'f',acc:'any',age:28,joined:400,name:'ミサキ',area:'渋谷',years:6,menus:['body','head'],rating:4.8,reviews:42,note:'肩こり・首こりのボディケアが得意です。'},
  {id:'t2',gender:'f',acc:'any',nowOn:true,farOk:false,age:24,joined:200,name:'ハルカ',area:'新宿',years:3,menus:['oil','head','aroma120'],rating:4.6,reviews:18,note:'アロマオイルでゆっくり整えます。'},
  {id:'t3',gender:'m',acc:'any',nowOn:true,hours:[12,24],age:35,joined:900,name:'ユウ',area:'渋谷',years:9,menus:['body','oil','aroma120'],rating:4.9,reviews:77,note:'立ち仕事・デスクワークの疲れに。'},
  {id:'t4',gender:'f',acc:'f',pop:6,extOk:false,farOk:false,age:22,joined:20,name:'ナナ',area:'池袋',years:2,menus:['head','body'],rating:4.5,reviews:9,note:'ヘッドケアで眠りの質を上げたい方へ。'},
@@ -215,9 +216,9 @@ var NIGHT=['22:00','00:00','03:00'];
 var PM={per:{n:'システム使用料',m:0,p:550,d:'予約を承認するたびに¥550を、カード（Stripe）でお支払いいただきます。前払い（チャージ）はありません。最初の1か月は無料です。'}};
 var STRICT=true;var TRIAL_DAYS=7;
 var state={role:STRICT?(/[?&]role=ther/.test(location.search)?'ther':'cust'):'',admin:/[?&]admin=1/.test(location.search),ref:{code:'RELA-K7M2',count:0,coupon:0,used:'',list:[]},tref:{code:'RELA-T4Q9',count:0,ccount:0,used:''},now:{area:'',open:false,h:''},flags:[],me:{name:'',intro:'',photos:[],kyc:'none',gender:'',pref:'any'},payReg:'',reports:[],tp:{model:'per',left:1,credit:0,bal:0,topup:0,ledger:[],paid:false},custFee:true,ngT:[],ngC:[],ngLog:[],ngAsk:null,until:null,pr:null,expired:false,sim:{cust:200,pl:0,ps:30,bk:2,price:11500,ther:100,model:'per',rate:3.6,tm:0,tpb:550},favs:[],favOnly:false,age:'',chatT:'t1',msgs:{t1:[{f:'t',x:'ご予約の前に聞きたいことがあれば、ここから送ってください。'}]},props:[{id:1,name:'レンタルスペース渋谷A',area:'渋谷',by:'管理会社に承諾書をもらっています',st:'ok'},{id:2,name:'新宿ビジネスホテル',area:'新宿',by:'フロント責任者に口頭で確認',st:'pending'}],photos:[],plan:'light',trialEnd:null,reg:false,signup:{go:false,fb:'',pw:'',rem:true,role:(/[?&]role=ther/.test(location.search)?'ther':(/[?&]role=cust/.test(location.search)?'cust':'')),agree:'',email:'',step:0},offers:[],surveys:[],openRev:{},reviews:{t1:[{r:5,c:'肩こりが本当に楽になりました。また指名します。',d:'10/18'},{r:4,c:'時間通りに来てくれて、とても丁寧でした。',d:'10/12'},{r:5,c:'会話も心地よく、リラックスできました。',d:'10/03'}],t7:[{r:5,c:'首のこりがほぐれました。',d:'10/15'},{r:4,c:'説明がわかりやすかったです。',d:'10/07'}]},notify:{area:'',push:true,mail:false},tab:'find',area:'',menu:'',sel:{pa:'',t:null,m:'body',p:'hotel',pn:'',d:0,s:'14:00',agree:false},bookings:[],applications:[]};
-var TI={guide:'<path d="M4 5.5C6.5 4.6 9.5 4.6 12 6c2.5-1.4 5.5-1.4 8-.5v13c-2.5-.9-5.5-.9-8 .5-2.5-1.4-5.5-1.4-8-.5z"/><path d="M12 6v13"/>',find:'<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/>',msg:'<path d="M4 6.5C4 5.1 5.1 4 6.5 4h11C18.9 4 20 5.1 20 6.5v7c0 1.4-1.1 2.5-2.5 2.5H11l-4.5 3.5V16h0C5.1 16 4 14.9 4 13.5z"/><path d="M8.5 10.2h.01M12 10.2h.01M15.5 10.2h.01" stroke-width="2.2"/>',book:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 16.8h.01M12 16.8h.01" stroke-width="2"/>',plan:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10.5h17M7 15h3"/>',pro:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/>',rooms:'<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.8V20h12V9.8"/><path d="M10.2 20v-5h3.6v5"/>',admin:'<path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6.3z"/>',sim:'<path d="M4.5 19.5h15M7 16v-4M12 16V8M17 16v-6"/>',safety:'<path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6.3z"/><path d="M8.8 12l2.4 2.4 4.2-4.6"/>'};
+var TI={set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',guide:'<path d="M4 5.5C6.5 4.6 9.5 4.6 12 6c2.5-1.4 5.5-1.4 8-.5v13c-2.5-.9-5.5-.9-8 .5-2.5-1.4-5.5-1.4-8-.5z"/><path d="M12 6v13"/>',find:'<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/>',msg:'<path d="M4 6.5C4 5.1 5.1 4 6.5 4h11C18.9 4 20 5.1 20 6.5v7c0 1.4-1.1 2.5-2.5 2.5H11l-4.5 3.5V16h0C5.1 16 4 14.9 4 13.5z"/><path d="M8.5 10.2h.01M12 10.2h.01M15.5 10.2h.01" stroke-width="2.2"/>',book:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 16.8h.01M12 16.8h.01" stroke-width="2"/>',plan:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10.5h17M7 15h3"/>',pro:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/>',rooms:'<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.8V20h12V9.8"/><path d="M10.2 20v-5h3.6v5"/>',admin:'<path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6.3z"/>',sim:'<path d="M4.5 19.5h15M7 16v-4M12 16V8M17 16v-6"/>',safety:'<path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6.3z"/><path d="M8.8 12l2.4 2.4 4.2-4.6"/>'};
 function tico(k){return TI[k]?'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TI[k]+'</svg>':''}
-var tabs=[['guide','使い方'],['find','探す'],['msg','メッセージ'],['book','お客さんの予約'],['plan','会員プラン'],['pro','セラピスト側'],['rooms','セラピスト募集'],['admin','運営'],['sim','収益試算'],['safety','安全']];
+var tabs=[['guide','使い方'],['find','探す'],['msg','メッセージ'],['book','お客さんの予約'],['plan','会員プラン'],['set','設定'],['pro','予約の受付'],['rooms','セラピスト募集'],['admin','運営'],['sim','収益試算'],['safety','安全']];
 
 function $(id){return document.getElementById(id)}
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
@@ -245,7 +246,7 @@ function menuNames(t){return t.menus.map(function(k){return menus[k].label+' '+y
 
 function allowedTabs(){
   if(state.admin)return tabs;
-  var ok=state.role==='ther'?['guide','pro','rooms','sim','safety']:['guide','find','msg','book','plan','safety'];
+  var ok=state.role==='ther'?['guide','set','pro','rooms','sim','safety']:['guide','find','msg','book','plan','safety'];
   return tabs.filter(function(t){return ok.indexOf(t[0])>-1}).sort(function(a,b){return ok.indexOf(a[0])-ok.indexOf(b[0])})
 }
 function regOk(){var g=state.signup;return !!(g.role&&g.agree==='yes'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.email)&&(!RL.ok||(g.pw||'').length>=8))}
@@ -371,7 +372,7 @@ function find(){
   h+='<div class="grid">'+list.map(function(t){
     return '<article class="card">'+strip(t)+'<div class="row"><div class="avatar">'+t.name[0]+'</div><div><h3>'+t.name+'</h3><span class="muted">'+t.area+'エリア・経験'+t.years+'年・'+t.age+'歳</span></div></div>'+
     '<div class="row"><span class="tag ok">本人確認済</span><span class="tag ok">年齢確認済</span>'+gTag(t)+(t.joined<=30?'<span class="tag warn">新人</span>':'')+'<span class="tag">'+(farOk(t)?'遠方OK':'遠方不可')+'</span><span class="tag">'+(extOk(t)?'延長OK':'延長不可')+'</span></div>'+
-    '<p style="margin:0">'+t.note+'</p><div class="muted">'+menuNames(t)+'</div>'+(!recvOk(t)?'<div class="note" style="margin:0">いま予約を受け付けていません</div>':'')+(optLine(t)?'<div class="muted">'+optLine(t)+'</div>':'')+'<div class="muted">施術場所：許可確認済みの物件</div><div class="muted">受け入れ時間：'+hoursText(t)+'</div><div class="muted">次の空き：'+nextOpen(t)+'</div>'+favRow(t)+revBox(t)+
+    '<p style="margin:0">'+t.note+'</p><div class="muted">'+menuNames(t)+'</div>'+(!recvOk(t)?'<div class="note" style="margin:0">いま予約を受け付けていません</div>':'')+(optLine(t)?'<div class="muted">'+optLine(t)+'</div>':'')+'<div class="muted">活動エリア：'+t.area+(t.areaTxt?'（'+esc(t.areaTxt)+'）':'')+'</div><div class="muted">施術場所：規約で、許可を得た場所のみ</div><div class="muted">受け入れ時間：'+hoursText(t)+'</div><div class="muted">次の空き：'+nextOpen(t)+'</div>'+favRow(t)+revBox(t)+
     '<div class="row" style="justify-content:space-between;margin-top:auto"><span class="muted">'+(t.reviews?'評価 '+t.rating+'（'+t.reviews+'件）':'評価はまだありません')+'</span>'+pickBtn(t)+'</div></article>'}).join('')+'</div>';
   if(!list.length)h+='<p class="muted">条件に合うセラピストがいません。予算や条件を変えてください。</p>';
   return h;
@@ -403,15 +404,15 @@ function book(){
     h+='<div class="full"><span class="muted">日にち</span><div class="chips">'+(s.d===-1?[-1,0,1,2,3,4,5,6]:[0,1,2,3,4,5,6]).map(function(i){var oo=openSlots(t,keyOf(i)).length;return '<button class="chip" aria-pressed="'+(s.d===i)+'" data-day="'+i+'"'+(oo?'':' disabled')+'>'+dateLabel(i)+(oo?'':'（休）')+'</button>'}).join('')+'</div></div>';
     h+='<div class="full"><span class="muted">開始時間</span><div class="chips">'+slots.map(function(x){return '<button class="chip" aria-pressed="'+(s.s===x)+'" data-slot="'+x+'"'+(os.indexOf(x)>-1?'':' disabled')+'>'+x+(NIGHT.indexOf(x)>-1?'（深夜）':'')+'</button>'}).join('')+'</div></div>';
     h+='<div class="full"><span class="muted">施術する場所</span><div class="chips">'+Object.keys(placeTypes).map(function(k){return '<button class="chip" aria-pressed="'+(s.p===k)+'" data-ptype="'+k+'">'+placeTypes[k]+'</button>'}).join('')+'</div></div>';
-    h+='<label class="full">場所のエリア<select id="bArea">'+areaOpts(pa)+'</select></label>';
-    h+='<label class="full">場所の希望（駅名・ホテル名など）<input id="bPlace" maxlength="60" value="'+q(s.pn)+'" placeholder="例：渋谷駅周辺のビジネスホテル"></label>';
+    h+='<label class="full">場所のエリア（大まかな地域）<select id="bArea">'+areaOpts(pa)+'</select></label>';
+    h+='<label class="full">施術する場所の名前（必須：ホテル名・施設名・建物名など）<input id="bPlace" maxlength="60" required value="'+q(s.pn)+'" placeholder="例：○○ホテル（渋谷区）、レンタルサロン○○"></label>';
     if(cons)h+='<label class="full">相談内容（希望の場所・時間・移動手段など）<textarea id="bMsg" rows="3" maxlength="200" placeholder="例：○○市のホテルまで来てほしい。夜に終わる予定です">'+esc(s.msg||'')+'</textarea></label>';
-    h+='<div class="note full" style="margin:0">自宅とラブホテルは利用できません。最終的な場所は、セラピストが承認するときに確定します。出張費は、セラピストの拠点エリアから場所までの距離で決まります。</div></div>';
+    h+='<div class="note full" style="margin:0">自宅とラブホテルは利用できません。場所の名前は、運営は、通報があったときだけ見ます。最終的な場所は、セラピストが承認するときに確定します。出張費は、セラピストの拠点エリアから場所までの距離で決まります。</div></div>';
     if(blocked)h+='<div class="note" style="margin:14px 0 0">'+esc(t.name)+'さんは、遠方（自宅の最寄り駅から20km以上）の出張を受け付けていません。近いエリアを選ぶか、ほかのセラピストを探してください。</div>';
     else if(cons)h+=estBox(t,pa,s);
     h+='<div class="sum" style="margin-top:14px"><div><span>施術料</span><span class="price">'+yen(pr-exfee-osum)+'</span></div>'+(osum?'<div><span>オプション</span><span class="price">'+yen(osum)+'</span></div>':'')+(ex?'<div><span>延長（'+ex+'分）</span><span class="price">'+yen(exfee)+'</span></div>':'')+'<div><span>出張費（'+(far?'遠方':night?'深夜':pa===t.area?'同じエリア':'ほかのエリア')+'）</span><span class="price">'+(cons?'要相談':yen(travel))+'</span></div><div><span>システム使用料（施術の合計金額の'+Math.round(rate()*100)+'%）</span><span class="price">'+yen(fee)+'</span></div><div><span>システム使用料（予約が確定したとき・固定）</span><span class="price">'+(trialOn()?'お試し中は無料':yen(550))+'</span></div><div class="total"><b>合計'+(cons?'（出張費を除く）':'')+'</b><b class="price">'+yen(total)+'</b></div></div>';
     h+=cnSec()+(state.ref.coupon?'<div class="note" style="margin:0 0 10px">紹介の特典として、システム使用料から '+yen(state.ref.coupon)+' 引きます。</div>':'')+'<label>お支払い方法の登録（デモ）<select id="bPay"><option value="">選んでください</option><option value="paypay"'+(state.payReg==='paypay'?' selected':'')+'>PayPay</option><option value="card"'+(state.payReg==='card'?' selected':'')+'>クレジットカード</option></select></label><div class="muted">予約のときは請求しません。システム使用料と、キャンセル料の請求にだけ使います。施術料・出張費・オプション・場所代は、当日セラピストに直接お支払いください。</div>'+cancelPol({tid:s.t})+''+agrList('c',CAGR,s.agrs);
-    h+=(state.me.kyc==='ok'?'':'<div class="note" style="margin-top:12px">予約リクエストを送る前に、本人確認（身分証の提出）が必要です。<div class="row" style="margin-top:8px"><button class="btn" data-tab="plan">本人確認へ進む</button></div></div>')+'<div class="row" style="margin-top:12px"><button class="btn" id="bSend"'+((s.agree&&!blocked&&state.payReg&&state.me.kyc==='ok')?'':' disabled')+'>'+(cons?'出張費・交通費を相談する':'予約リクエストを送る')+'</button></div>';
+    h+=(state.me.kyc==='ok'?'':'<div class="note" style="margin-top:12px">予約リクエストを送る前に、本人確認（身分証の提出）が必要です。<div class="row" style="margin-top:8px"><button class="btn" data-tab="plan">本人確認へ進む</button></div></div>')+'<div class="row" style="margin-top:12px"><button class="btn" id="bSend"'+((s.agree&&!blocked&&state.payReg&&state.me.kyc==='ok'&&(s.pn||'').trim())?'':' disabled')+'>'+(cons?'出張費・交通費を相談する':'予約リクエストを送る')+'</button></div>';
   }
   if(state.bookings.length){
     h+='<h2>あなたの予約</h2><div class="grid">'+state.bookings.map(function(b,i){
@@ -699,10 +700,15 @@ function addPhotos(files,arr,max){
 }
 function profileSec(){
   var t=therapists[0];
+  if(state.pfEdit||!t.setupDone){return profileForm()+'<div class="row" style="margin-top:14px"><button class="btn" data-pfsave="1">設定を保存</button>'+(t.setupDone?'<button class="btn ghost" data-pfcancel="1">もどる</button>':'')+'</div><p class="muted">保存すると、次からは、この画面に「設定を変える」ボタンが出ます。変えたいときだけ、ボタンから変更できます。</p>'}
+  return '<h2>プロフィール・設定</h2><div class="sum"><div><span>表示名</span><b>'+esc(t.name)+'</b></div><div><span>活動エリア</span><b>'+t.area+(t.areaTxt?'（'+esc(t.areaTxt)+'）':'')+'</b></div><div><span>自宅の最寄りの主要駅</span><b>'+(t.home||t.area)+'</b></div><div><span>メニューと料金</span><b>'+menuNames(t)+'</b></div><div><span>受け入れ時間</span><b>'+hoursText(t)+'</b></div></div><p class="muted">設定は、保存されています。変えたいときだけ、下のボタンを押してください。</p><div class="row"><button class="btn" data-pfedit="1">設定を変える</button></div>'
+}
+function profileForm(){
+  var t=therapists[0];
   var h='<h2>プロフィール</h2><p class="muted">デモのため、ミサキさんのプロフィールを編集します。変えた内容は、お客さんが見る「探す」のカードと予約画面にすぐ反映されます。</p>';
-  h+='<div class="form"><label>表示名<input id="pfName" maxlength="12" value="'+q(t.name)+'"></label>';
+  h+='<div class="form"><div class="note full" style="margin:0"><b>プロフィールの写真について</b><br>写真は、ご本人のものだけを使ってください。写真を変えたときは、運営が、本人確認の顔写真と見くらべます。確認が済むまで、前の写真が表示されます。別人の写真や、大きく加工した写真は、使えません。</div><label>表示名<input id="pfName" maxlength="12" value="'+q(t.name)+'"></label>';
   h+='<label>あなたの性別<select id="pfGender"><option value="f"'+(t.gender==='f'?' selected':'')+'>女性</option><option value="m"'+(t.gender==='m'?' selected':'')+'>男性</option></select></label><label>お受けするお客さん<select id="pfAcc"><option value="any"'+(t.acc==='any'?' selected':'')+'>女性・男性どちらでも</option><option value="f"'+(t.acc==='f'?' selected':'')+'>女性のみ</option><option value="m"'+(t.acc==='m'?' selected':'')+'>男性のみ</option></select></label>';
-  h+='<label>活動エリア<select id="pfArea">'+areaOpts(t.area)+'</select></label>';
+  h+='<label>活動エリア（大まかな地域）<select id="pfArea">'+areaOpts(t.area)+'</select></label><label class="full">活動エリア（くわしく・自分で入力）<input id="pfAreaTxt" maxlength="40" value="'+q(t.areaTxt||'')+'" placeholder="例：世田谷区・目黒区・渋谷区、東横線沿線"></label>';
   h+='<label>自宅の最寄りの主要駅（出張費の計算に使います）<select id="pfHome">'+areaOpts(t.home||t.area)+'</select></label>';
   h+='<label>施術後アンケート<select id="pfAuto"><option value="1"'+(t.autoSurvey!==false?' selected':'')+'>施術が終わったら自動で送る</option><option value="0"'+(t.autoSurvey!==false?'':' selected')+'>自動では送らない</option></select></label>';
   h+='<label>当日キャンセルのキャンセル料（施術料の%）<input type="number" id="pfCxSame" min="0" max="100" value="'+cxOf(t.id).same+'"></label><label>連絡なしのキャンセル料（施術料の%）<input type="number" id="pfCxNo" min="0" max="100" value="'+cxOf(t.id).no+'"></label><div class="muted full">場所代は、当日以降のキャンセルでは返金されません。前日までは無料です。</div>';
@@ -765,8 +771,11 @@ function nowTherSec(){var t=therapists[0];if(t.nowOn&&!nowActive(t)){t.nowOn=fal
   h+='<div class="muted">'+(t.nowOn?'いま「'+esc(t.nowAt||t.area)+'」付近で受付中です。あと'+Math.floor(left/60)+'時間'+(left%60)+'分で、自動で「受け付けない」に戻ります。移動したら、場所を変えてください。':(t.nowExpired?'受付から3時間たったため、自動で「受け付けない」に戻りました。続けるときは、もう一度「受付中」にしてください。':'いまは受け付けていません。'))+'</div>';
   if(t.nowOn)h+='<div class="row"><button class="btn ghost" data-nowext="1">さらに3時間、受付を続ける</button><button class="btn ghost" data-nowdemo="1">3時間たったことにする（デモ）</button></div>';
   return h}
+var PHS={guide:['ph-candle','お香とキャンドルの、やわらかな明かり',''],find:['ph-linen','リネンとタオル、キャンドル','s'],book:['ph-curtain','カーテン越しの自然光と施術ベッド','s'],set:['ph-curtain','カーテン越しの自然光','s'],rooms:['ph-hands','手にオイルを取るセラピスト','']};
+function phBanner(tab){var p=PHS[tab];if(!p)return '';return '<img class="ph'+(p[2]?' '+p[2]:'')+'" src="./'+p[0]+'.webp" alt="'+p[1]+'" width="800" height="400" loading="lazy" decoding="async" onerror="this.remove()">'}
+function setView(){return '<h2>設定</h2><p class="muted">一度設定したら、変えたいときだけ「設定を変える」から変更します。</p>'+profileSec()+calSec()+calLink()+feePlanSec()+ngTherSec()}
 function pro(){
-  var h='<h2>セラピスト側の画面</h2><p class="muted">予約が入ったときにセラピストが見る画面です。デモのため、送信された予約がすべて表示されます。</p>'+nowTherSec()+refTherSec()+calSec()+calLink()+profileSec()+feePlanSec()+ngTherSec()+whyApp();
+  var h='<h2>予約の受付</h2><p class="muted">予約が入ったときにセラピストが見る画面です。デモのため、送信された予約がすべて表示されます。設定は、上の「設定」から変えられます。</p>'+nowTherSec()+refTherSec()+whyApp();
   var all=state.bookings,earn=all.filter(function(b){return (b.status==='approved'||b.status==='in'||b.status==='done')}).reduce(function(a,b){return a+payoutOf(b)},0)+all.reduce(function(a,b){return a+(b.cancel?b.cancel.get:0)},0);
   h+=proMsgSec();
   h+=offerSec();
@@ -793,13 +802,15 @@ function pro(){
 function rate(){if(!state.custFee||state.plan==='light')return 0;return state.plan==='std'?0.15:0.1}
 var SAFEO=['なかった','あった'];
 function safeQ(w){var s=w==='c'?'セラピスト':'お客さん';return [
+ {k:'x0',l:'予約で決めた場所とは、違う場所での施術になりましたか',t:'choice',o:SAFEO,safety:1},
+].concat(w==='c'?[{k:'xp',l:'プロフィールの写真と、違う人（別人）でしたか',t:'choice',o:SAFEO,safety:1}]:[]).concat([
  {k:'x1',l:s+'から、性的なサービスの要求・発言・接触が、ありましたか',t:'choice',o:SAFEO,safety:1},
  {k:'x2',l:'アプリで決めた料金（施術料・交通費・場所代・オプション）以外の請求が、ありましたか',t:'choice',o:SAFEO,safety:1},
  {k:'x3',l:'連絡先の交換や、アプリを通さない予約・取引への誘いが、ありましたか',t:'choice',o:SAFEO,safety:1},
  {k:'x4',l:'スカウト（他の店・仕事・商品・サービスなどへの勧誘）が、ありましたか',t:'choice',o:SAFEO,safety:1},
  {k:'x5',l:'撮影や録音が、ありましたか',t:'choice',o:SAFEO,safety:1},
  {k:'x6',l:'不快・不安・怖いと感じたことが、ありましたか',t:'choice',o:SAFEO,safety:1},
- {k:'note',l:'くわしく・感想（任意・100文字まで・運営だけが見ます）',t:'text'}]}
+ {k:'note',l:'くわしく・感想（任意・100文字まで・運営だけが見ます）',t:'text'}])}
 var CAGR=['性的なサービスの要求、性的な発言や接触はしません','セラピストを、スカウト（引き抜き、他の店や仕事への勧誘）しません','連絡先（電話・SNS・メールなど）を聞いたり、アプリを通さない予約や取引を求めたりしません','撮影、録音はしません。写真や情報を、持ち出しません','セラピストの私的なこと（住所・本名・家族など）を、しつこく聞いたり、つきまとったりしません','表示された料金（施術料・交通費・場所代・オプション）だけを払います。ほかの請求は、断って通報します','お酒や薬物で、正常な判断ができない状態では、利用しません','自宅やラブホテルは、施術の場所にしません','性的な行為や要求があったときは、セラピストは施術を中断します。その場合、料金は返金されません','施術を始めたあとに、セラピストの変更を希望した場合も、料金は返金されません','貴重品（現金・カード・スマホなど）は、ご自分で管理します。貴重品袋を用意して、しっかり管理します','暴力団などの反社会的勢力ではなく、これからも関係しません','発熱（37.5度以上）・感染症・妊娠中・けが・泥酔などがあるときは、先に申告します。セラピストが危険と判断したときは、施術をお断りしたり、中断したりすることに同意します'];
 var TAGR=['お客さんの体調の申告は、施術のためだけに使い、撮影・コピー・他の人への共有はしません（運営での保存期間は5年です）','性的なサービスの提供、性的な発言や接触はしません','お客さんに提示した金額（施術料・交通費・場所代・オプション）以外は、受け取りません。ほかの名目での金銭の要求もしません','連絡先（電話・SNS・メールなど）の交換や、アプリを通さない予約・取引への誘いはしません','お客さんをスカウト（他の店や仕事・商品・サービス・宗教・投資などへの勧誘）しません','撮影、録音はしません。お客さんの個人情報（名前・住所・予約の内容）を、他に漏らしません','承認した場所だけで施術します（自宅・ラブホテルは使いません）','お酒や薬物の影響がある状態では、施術しません','不安や危険を感じたら、施術を中止して、通報します','お客さんから性的な行為や要求があったときは、施術を中断します。その場合、料金は返金されないことを、お客さんにお伝えします','貴重品（現金・カード・スマホなど）は、ご自分で管理します。貴重品袋を用意して、しっかり管理します。お客さんの貴重品には、触れません','トラブルが起きたら、その場で示談や金銭のやり取りをせず、SNSなどにも書き込まず、すぐ運営に連絡します'];
 var CNL=['妊娠中','持病・通院中','皮膚の症状・アレルギー','けが・手術後','お酒を飲んでいる'];
@@ -911,7 +922,7 @@ function offerSec(){
 }
 function roomsView(){
   var h='<div class="banner"><span class="tag warn">募集中</span><h2 style="margin:6px 0 4px">セラピスト募集中</h2><p style="margin:0">業務委託で働けるリラクゼーションのセラピストを募集しています。出勤日と時間は自分で決められます。</p></div>';
-  h+='<h2>働き方</h2><div class="grid">'+
+  h+='<img class="ph" src="./ph-linen.webp" alt="リネンとタオル" width="800" height="400" loading="lazy" decoding="async" onerror="this.remove()"><h2>働き方</h2><div class="grid">'+
   [['報酬','施術料と出張費の全額が、セラピストの受取額です。システム使用料は、いまはありません。設けた場合も、お客さんが負担します。'],['施術する場所','セラピストが手配します。お客さんの希望も聞いたうえで、承認するときに確定します。自宅とラブホテルは使えません。'],['予約の受け方','リクエストを見て、承認か見送りを選べます。合わない予約は断れます。'],['安心のために','お客さんも本人確認済みです。入退室の記録、通報、緊急連絡のボタンがあります。']].map(function(x){return '<article class="card"><h3>'+x[0]+'</h3><p style="margin:0">'+x[1]+'</p></article>'}).join('')+'</div>';
   h+='<h2>応募の条件</h2><ul class="rules"><li>18歳以上で、身分証による本人確認ができる方</li><li>性的なサービスを行わないこと</li><li>マッサージ・リラクゼーションの経験、または研修を受ける意思があること</li><li>業務委託の契約内容に同意できること</li></ul>';
   h+='<h2>問い合わせ・応募</h2><p class="muted">内容を確認して、担当者からメールでご連絡します。</p><form id="pForm" class="form"><label>お名前（ニックネーム可）<input id="pName" required maxlength="40"></label><label>活動エリア<select id="pArea">'+areaOpts('')+'</select></label>';
@@ -1005,7 +1016,8 @@ function render(){document.body.classList.toggle('lp-on',!state.reg&&!state.admi
   if(!state.reg&&!state.admin){renderTabs();$('view').innerHTML=landing();return}
   var al=allowedTabs().map(function(t){return t[0]});if(al.indexOf(state.tab)<0)state.tab=al[0];
   renderTabs();
-  var v=(locked()&&(state.tab==='find'||state.tab==='msg'||state.tab==='book'))?lockView():state.tab==='guide'?guideView():state.tab==='find'?find():state.tab==='msg'?msgView():state.tab==='book'?book():state.tab==='plan'?plan():state.tab==='pro'?pro():state.tab==='rooms'?roomsView():state.tab==='sim'?simView():state.tab==='admin'?adminView():safety();
+  var v=(locked()&&(state.tab==='find'||state.tab==='msg'||state.tab==='book'))?lockView():state.tab==='guide'?guideView():state.tab==='find'?find():state.tab==='msg'?msgView():state.tab==='book'?book():state.tab==='plan'?plan():state.tab==='set'?setView():state.tab==='pro'?pro():state.tab==='rooms'?roomsView():state.tab==='sim'?simView():state.tab==='admin'?adminView():safety();
+  if(!(locked()&&(state.tab==='find'||state.tab==='msg'||state.tab==='book')))v=phBanner(state.tab)+v;
   $('view').innerHTML=v;
   if(state.tab==='rooms'){
     var ns=document.querySelectorAll('[data-n]'),ms=document.querySelectorAll('[data-m]');
@@ -1020,6 +1032,9 @@ function render(){document.body.classList.toggle('lp-on',!state.reg&&!state.admi
 document.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var d=b.dataset,s=state.sel;
   if(d.reggo){var g0=state.signup;if(!g0.role){g0.fb='「1. ご利用の立場」から、お客さん・セラピストのいずれかを選択してください。'}else if(g0.agree!=='yes'){g0.fb='「2. 使い方とルール（要点）」をご確認のうえ、同意のチェックを入れてください。'}else{g0.fb='';g0.go=true}render();if(g0.go){var ac=document.getElementById('lpAcct');if(ac)ac.scrollIntoView({behavior:'smooth',block:'center'})}}
+  else if(d.pfedit){state.pfEdit=true;render()}
+  else if(d.pfsave){therapists[0].setupDone=true;state.pfEdit=false;toast('設定を保存しました');render()}
+  else if(d.pfcancel){state.pfEdit=false;render()}
   else if(d.regup){rlSignUp()}
   else if(d.reglogin){rlLogin()}
   else if(d.regreset){rlReset()}
@@ -1076,6 +1091,7 @@ document.addEventListener('click',function(e){
     if(ngHid(tchk)){toast('このセラピストには、予約リクエストを送れません');return}
     if(km(tchk.home||tchk.area,s.pa||tchk.area)>20&&!farOk(tchk)){toast('このセラピストは遠方を受け付けていません');return}
     if(openSlots(tchk,keyOf(s.d)).indexOf(s.s)<0){toast('その日時は予約できません。別の時間を選んでください');return}
+    if(!(s.pn||'').trim()){toast('施術する場所の名前を入力してください');return}
     if(BAD.test(s.pn)){toast('自宅・ラブホテルは指定できません。別の場所を入力してください');return}
     var ng0=chk(s.msg||'','予約の相談内容')||chk(s.pn||'','予約の場所の希望');if(ng0){toast(ng0);return}
     var t=therapists.filter(function(x){return x.id===s.t})[0],m=menus[s.m],ex=extOk(t)?(s.ext||0):0,osm=optSum(t,s.opts),opn=(s.opts||[]).filter(function(k){return optOn(t,k)}).map(function(k){return OPTS.filter(function(x){return x.k===k})[0].l.replace(/（.*）/,'')}),pp=price(t,s.m)+ex/30*extFee(t)+osm,far=(km(t.home||t.area,s.pa||t.area)>20),night=NIGHT.indexOf(s.s)>-1,cons=far||night,tr=cons?0:((s.pa||t.area)===t.area?travelOf(t).same:travelOf(t).other);
@@ -1219,6 +1235,7 @@ document.addEventListener('change',function(e){
   else if(el.id==='mTo'){state.chatT=el.value;render()}
   else if(el.id==='pfNote'){var ngn=checkText(el.value);if(ngn){toast(ngn);el.value=therapists[0].note}}
   else if(el.id==='pfArea'){therapists[0].area=el.value}
+  else if(el.id==='pfAreaTxt'){var nga=checkText(el.value);if(nga){toast(nga);el.value=therapists[0].areaTxt||''}else therapists[0].areaTxt=el.value.trim()}
   else if(el.id==='pfHome'){therapists[0].home=el.value}
   else if(el.id==='pfFar'){therapists[0].farOk=(el.value==='1')}
   else if(el.id==='pfGender'){therapists[0].gender=el.value;render()}
@@ -1256,7 +1273,7 @@ document.addEventListener('input',function(e){
     sx[k]=k==='rate'?parseFloat(el.value):Math.max(0,n);
     if(k==='pl'||k==='ps'){sx.pl=Math.min(100,sx.pl);sx.ps=Math.min(100-sx.pl,sx.ps)}
     $('simOut').innerHTML=simOut();return}
-  if(el.id==='bPlace')state.sel.pn=el.value;
+  if(el.id==='bPlace'){state.sel.pn=el.value;var sb=document.getElementById('bSend');if(sb){var okp=(el.value||'').trim();if(!okp)sb.disabled=true;else if(state.sel.agree&&state.payReg&&state.me.kyc==='ok')sb.disabled=false}}
   else if(el.id==='bMsg')state.sel.msg=el.value;
   else if(el.id==='bCn'){var cc=state.sel.cn=state.sel.cn||{l:[],n:''};cc.n=el.value}
   else if(el.id==='pfName')t.name=el.value.trim()||'ミサキ';
