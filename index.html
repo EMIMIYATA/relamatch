@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Relamatch</title>
+<title>RELAMATCH</title>
 <meta name="description" content="出張マッサージの個人セラピストと、お客さんをつなぐ予約アプリ（試作版）">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f3efe9">
@@ -30,6 +30,7 @@ h1{font-family:'Pinyon Script','Cormorant Garamond',cursive;font-weight:400;font
 nav{position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);display:flex;gap:4px;border-bottom:1px solid var(--line);z-index:5;overflow-x:auto}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 nav button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 14px;cursor:pointer}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;letter-spacing:.04em;padding:9px 12px 8px;min-width:64px}nav button svg{display:block}nav button[aria-selected="true"] svg{stroke:#6B4F3A}nav button.btn{flex-direction:row;min-width:0}
 nav button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 h2{font-family:var(--display);font-size:22px;margin:28px 0 6px}
@@ -157,7 +158,6 @@ body.lp-on .wrap{max-width:440px;box-shadow:0 20px 50px -20px rgba(74,63,53,.35)
 .lp .note{background:#FBF6EE;border:1px solid rgba(200,169,126,.4);border-radius:12px;color:#4A3F35}
 .lp .check{flex-direction:row;color:#4A3F35}
 @media (prefers-reduced-motion:reduce){.lp-curtain svg,.lp-wisp,.lp-main>*{animation:none}}
-
 /* Scent of Silence — visual layer only */
 :root{--bg:#f3efe9;--surface:#fdfbf7;--fg:#443b33;--muted:#706257;--line:#d9cfc3;--accent:#554437;--accent-fg:#fffaf3;--soft:#eee7dd;--gold:#9a826a}
 body{margin:0;background-image:linear-gradient(145deg,#f8f5ef,#e9e0d5);line-height:1.85}
@@ -169,12 +169,14 @@ body.lp-on{background:#e8e0d5;padding-bottom:0}body.lp-on .wrap{max-width:680px;
 @keyframes scent-drift{0%,100%{transform:translate(0,5px) scale(.95);opacity:.2}50%{transform:translate(9px,-8px) scale(1.08);opacity:.55}}
 @media(max-width:380px){.lp-main{padding-inline:16px}.lp-head{margin-inline:-16px}.lp-dock{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){.lp-smoke,.lp-main>*{animation:none}}
+
+.lp-hero{background:#d9d0c4}.lp-hero-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:82% center}.lp-discover-cta,.lp-discover-login{display:block;text-align:center;text-decoration:none}.lp-discover-cta{margin:24px auto 12px;padding:15px;background:#756354;color:white!important;max-width:420px}.lp-discover-login{color:#706257!important;padding:8px}.lp-discover{text-align:center;padding:22px 0;border-top:1px solid #d8cfc4}.lp-discover h2{font-weight:500;margin:16px 0 22px}.lp-discover-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lp-discover-grid figure{margin:0;min-width:0}.lp-discover-grid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.lp-discover-grid figcaption{padding:10px 0;font-size:15px}.lp-discover-grid small{display:block;font-size:11px;color:#706257;margin-top:5px}#lp-start{scroll-margin-top:24px}
 </style>
 
 <script>window.addEventListener('error',function(e){var d=document.getElementById('rl-err');if(!d){if(!document.body)return;d=document.createElement('pre');d.id='rl-err';d.style.cssText='white-space:pre-wrap;padding:12px;margin:0;background:#FBF6EE;color:#4A3F35;font:12px/1.6 monospace;border-bottom:1px solid #D8CFC4';document.body.insertBefore(d,document.body.firstChild)}d.textContent+='エラー：'+(e.message||'')+'（'+String(e.filename||'').split('/').pop()+' '+(e.lineno||'')+'行）\n'});</script>
 <div class="wrap">
 <header>
-  <h1>Relamatch</h1>
+  <h1>RELAMATCH</h1>
   <span class="sub">リラクゼーションの個人セラピストと、お客さんをつなぐ</span>
 </header>
 <nav role="tablist" id="tabs"></nav>
@@ -213,6 +215,8 @@ var NIGHT=['22:00','00:00','03:00'];
 var PM={per:{n:'システム使用料',m:0,p:550,d:'予約を承認するたびに¥550を、カード（Stripe）でお支払いいただきます。前払い（チャージ）はありません。最初の1か月は無料です。'}};
 var STRICT=true;var TRIAL_DAYS=7;
 var state={role:STRICT?(/[?&]role=ther/.test(location.search)?'ther':'cust'):'',admin:/[?&]admin=1/.test(location.search),ref:{code:'RELA-K7M2',count:0,coupon:0,used:'',list:[]},tref:{code:'RELA-T4Q9',count:0,ccount:0,used:''},now:{area:'',open:false,h:''},flags:[],me:{name:'',intro:'',photos:[],kyc:'none',gender:'',pref:'any'},payReg:'',reports:[],tp:{model:'per',left:1,credit:0,bal:0,topup:0,ledger:[],paid:false},custFee:true,ngT:[],ngC:[],ngLog:[],ngAsk:null,until:null,pr:null,expired:false,sim:{cust:200,pl:0,ps:30,bk:2,price:11500,ther:100,model:'per',rate:3.6,tm:0,tpb:550},favs:[],favOnly:false,age:'',chatT:'t1',msgs:{t1:[{f:'t',x:'ご予約の前に聞きたいことがあれば、ここから送ってください。'}]},props:[{id:1,name:'レンタルスペース渋谷A',area:'渋谷',by:'管理会社に承諾書をもらっています',st:'ok'},{id:2,name:'新宿ビジネスホテル',area:'新宿',by:'フロント責任者に口頭で確認',st:'pending'}],photos:[],plan:'light',trialEnd:null,reg:false,signup:{go:false,fb:'',pw:'',rem:true,role:(/[?&]role=ther/.test(location.search)?'ther':(/[?&]role=cust/.test(location.search)?'cust':'')),agree:'',email:'',step:0},offers:[],surveys:[],openRev:{},reviews:{t1:[{r:5,c:'肩こりが本当に楽になりました。また指名します。',d:'10/18'},{r:4,c:'時間通りに来てくれて、とても丁寧でした。',d:'10/12'},{r:5,c:'会話も心地よく、リラックスできました。',d:'10/03'}],t7:[{r:5,c:'首のこりがほぐれました。',d:'10/15'},{r:4,c:'説明がわかりやすかったです。',d:'10/07'}]},notify:{area:'',push:true,mail:false},tab:'find',area:'',menu:'',sel:{pa:'',t:null,m:'body',p:'hotel',pn:'',d:0,s:'14:00',agree:false},bookings:[],applications:[]};
+var TI={guide:'<path d="M4 5.5C6.5 4.6 9.5 4.6 12 6c2.5-1.4 5.5-1.4 8-.5v13c-2.5-.9-5.5-.9-8 .5-2.5-1.4-5.5-1.4-8-.5z"/><path d="M12 6v13"/>',find:'<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/>',msg:'<path d="M4 6.5C4 5.1 5.1 4 6.5 4h11C18.9 4 20 5.1 20 6.5v7c0 1.4-1.1 2.5-2.5 2.5H11l-4.5 3.5V16h0C5.1 16 4 14.9 4 13.5z"/><path d="M8.5 10.2h.01M12 10.2h.01M15.5 10.2h.01" stroke-width="2.2"/>',book:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 16.8h.01M12 16.8h.01" stroke-width="2"/>',plan:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10.5h17M7 15h3"/>',pro:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/>',rooms:'<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.8V20h12V9.8"/><path d="M10.2 20v-5h3.6v5"/>',admin:'<path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6.3z"/>',sim:'<path d="M4.5 19.5h15M7 16v-4M12 16V8M17 16v-6"/>',safety:'<path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6.3z"/><path d="M8.8 12l2.4 2.4 4.2-4.6"/>'};
+function tico(k){return TI[k]?'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TI[k]+'</svg>':''}
 var tabs=[['guide','使い方'],['find','探す'],['msg','メッセージ'],['book','お客さんの予約'],['plan','会員プラン'],['pro','セラピスト側'],['rooms','セラピスト募集'],['admin','運営'],['sim','収益試算'],['safety','安全']];
 
 function $(id){return document.getElementById(id)}
@@ -296,8 +300,9 @@ function rlLoginOk(){var g=state.signup;return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test
 function landing(){
   var g=state.signup,th=g.role==='ther',ready=!!(g.role&&g.agree==='yes');
   var h='<div class="lp">'+LP_CURT+'<div class="lp-hair" aria-hidden="true"></div><main class="lp-main">';
-  h+='<header class="lp-head"><div class="lp-hero" role="img" aria-label="柔らかな自然光に包まれたお香"><svg class="lp-smoke" viewBox="0 0 100 150" aria-hidden="true"><path d="M55 145 C25 115 85 95 49 65 S65 25 38 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".65"/></svg></div><div class="lp-brand"><div class="lp-kicker">PRIVATE RELAXATION SANCTUARY</div><h1 class="lp-title">Relamatch</h1><h2>心ほどける、ひととき。</h2><p>日常に、上質な癒しを。<br>あなたに合うセラピストと出会う。</p></div></header>';
-  h+='<section class="lp-card"><div class="lp-h"><h2>はじめに</h2></div><p>ご利用には、会員登録が必要です。使い方とルールをご確認のうえ、同意してください。</p></section>';
+  h+='<header class="lp-head"><div class="lp-hero" ><img class="lp-hero-photo" src="./incense-hero.webp" alt="柔らかな自然光に包まれたお香"><svg class="lp-smoke" viewBox="0 0 100 150" aria-hidden="true"><path d="M55 145 C25 115 85 95 49 65 S65 25 38 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".65"/></svg></div><div class="lp-brand"><div class="lp-kicker">A MOMENT OF TRANQUILITY</div><h1 class="lp-title">RELAMATCH</h1><h2>心ほどける、ひととき。</h2><p>香りに包まれ、日常を忘れる。<br>あなたのための、癒しの時間。</p><a class="lp-discover-cta" href="#lp-start">セラピストを探す　→</a><a class="lp-discover-login" href="#lp-start">ログイン ／ 新規登録</a></div></header>';
+  h+='<section class="lp-discover"><div class="lp-kicker">DISCOVER YOUR WELLNESS</div><h2>今日、どんな癒しを。</h2><div class="lp-discover-grid"><figure><img src="./aroma.webp" alt="自然光に照らされたアロマオイル"><figcaption>Aroma Therapy<small>アロマトリートメント</small></figcaption></figure><figure><img src="./bodycare.webp" alt="白いリネンの施術ベッド"><figcaption>Body Care<small>ボディケア</small></figcaption></figure></div></section>';
+  h+='<section id="lp-start" class="lp-card"><div class="lp-h"><h2>はじめに</h2></div><p>ご利用には、会員登録が必要です。使い方とルールをご確認のうえ、同意してください。</p></section>';
   h+='<section><div class="lp-h" style="padding:0 4px"><h2>1. ご利用の立場</h2><span>いずれかを選択</span></div><div class="lp-roles" role="radiogroup">'+
    '<label class="lp-role'+(g.role==='cust'?' on':'')+'"><input type="radio" name="regrole" value="cust"'+(g.role==='cust'?' checked':'')+'><span class="lp-dot"><i></i></span><div><b>お客さんとして使う</b><small>個人セラピストを探して施術を予約する</small></div></label>'+
    '<label class="lp-role'+(th?' on':'')+'"><input type="radio" name="regrole" value="ther"'+(th?' checked':'')+'><span class="lp-dot"><i></i></span><div><b>セラピストとして使う</b><small>施術メニューを掲載してお客さんとつながる</small></div></label></div></section>';
@@ -319,7 +324,7 @@ document.addEventListener('input',function(e){var id=e.target.id;if(id==='regEma
 document.addEventListener('change',function(e){if(e.target.id==='regRem')state.signup.rem=e.target.checked});
 function renderTabs(){
   if(!state.reg&&!state.admin){$('tabs').innerHTML='';return}
-  $('tabs').innerHTML=allowedTabs().map(function(t){return '<button role="tab" aria-selected="'+(state.tab===t[0])+'" data-tab="'+t[0]+'">'+t[1]+(t[0]==='book'&&state.bookings.length?' ('+state.bookings.length+')':'')+(t[0]==='pro'&&pending()?' ('+pending()+')':'')+'</button>'}).join('')+(RL.ok&&state.reg?'<button class="btn ghost" data-logout="1" style="margin-left:auto">ログアウト</button>':'')+((state.admin||STRICT)?'':'<button class="btn ghost" data-role="none" style="margin-left:auto">'+(state.role==='ther'?'お客さんの画面へ':'セラピストの画面へ')+'</button>');
+  $('tabs').innerHTML=allowedTabs().map(function(t){return '<button role="tab" aria-selected="'+(state.tab===t[0])+'" data-tab="'+t[0]+'">'+tico(t[0])+'<span>'+t[1]+'</span>'+(t[0]==='book'&&state.bookings.length?' ('+state.bookings.length+')':'')+(t[0]==='pro'&&pending()?' ('+pending()+')':'')+'</button>'}).join('')+(RL.ok&&state.reg?'<button class="btn ghost" data-logout="1" style="margin-left:auto">ログアウト</button>':'')+((state.admin||STRICT)?'':'<button class="btn ghost" data-role="none" style="margin-left:auto">'+(state.role==='ther'?'お客さんの画面へ':'セラピストの画面へ')+'</button>');
 }
 function nowMin(){var x=state.now.h;if(x)return hourOf(x)*60;var d=new Date();return d.getHours()*60+d.getMinutes()}
 var PAGE_T0=Date.now();
