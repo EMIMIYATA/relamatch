@@ -4,7 +4,7 @@
 <title>Relamatch</title>
 <meta name="description" content="出張マッサージの個人セラピストと、お客さんをつなぐ予約アプリ（試作版）">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#fffaf8">
+<meta name="theme-color" content="#f3efe9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -157,6 +157,18 @@ body.lp-on .wrap{max-width:440px;box-shadow:0 20px 50px -20px rgba(74,63,53,.35)
 .lp .note{background:#FBF6EE;border:1px solid rgba(200,169,126,.4);border-radius:12px;color:#4A3F35}
 .lp .check{flex-direction:row;color:#4A3F35}
 @media (prefers-reduced-motion:reduce){.lp-curtain svg,.lp-wisp,.lp-main>*{animation:none}}
+
+/* Scent of Silence — visual layer only */
+:root{--bg:#f3efe9;--surface:#fdfbf7;--fg:#443b33;--muted:#706257;--line:#d9cfc3;--accent:#554437;--accent-fg:#fffaf3;--soft:#eee7dd;--gold:#9a826a}
+body{margin:0;background-image:linear-gradient(145deg,#f8f5ef,#e9e0d5);line-height:1.85}
+.wrap{max-width:920px} h1{font-family:'Cormorant Garamond',serif;font-size:40px;letter-spacing:.08em} h2{font-weight:500;letter-spacing:.04em}
+.card,.sum,.banner,.note{border-radius:8px;box-shadow:0 8px 24px rgba(68,59,51,.045)}
+.btn,input,select,textarea,.chip{border-radius:5px}.btn{min-height:44px}nav button{font-weight:500}nav{background:rgba(248,245,239,.96)}
+body.lp-on{background:#e8e0d5;padding-bottom:0}body.lp-on .wrap{max-width:680px;box-shadow:0 10px 60px #59493615}
+.lp{background:#f5f0e9;color:#443b33}.lp-curtain,.lp-hair{display:none}.lp-main{padding:0 24px 28px;gap:22px}.lp-head{display:block;margin:0 -24px;padding:0;position:relative;overflow:hidden;background:#d9d0c4}.lp-hero{height:clamp(260px,56vw,380px);position:relative;background:url('incense-hero.webp') 82% center/cover no-repeat}.lp-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#33271e30,transparent 55%);pointer-events:none}.lp-smoke{position:absolute;left:37%;top:0;width:30%;height:45%;opacity:.45;filter:blur(1.5px);animation:scent-drift 9s ease-in-out infinite;pointer-events:none}.lp-brand{padding:30px 24px 26px;text-align:center;background:#f5f0e9}.lp-brand .lp-title{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,9vw,60px);letter-spacing:.08em;line-height:1.1;padding:0;margin:8px 0 18px}.lp-kicker{font-size:10px;letter-spacing:.24em;color:#706257}.lp-brand h2{font-size:21px;margin:0 0 12px;font-weight:500}.lp-brand p{margin:0;font-size:12px;color:#706257}.lp-card,.lp-role,.lp-agree,.lp .sum{background:#fdfbf7;border-radius:6px;box-shadow:none}.lp-role.on,.lp-agree.on{background:#fffdf9}.lp-dock{padding:14px 24px max(18px,env(safe-area-inset-bottom));background:#f5f0e9}.lp-cta,.lp .btn{border-radius:5px}.lp-cta.ready{background:#554437}.lp-h span,.lp-role small,.lp .muted{color:#706257}.lp-hint{color:#706257}.lp-cta:not(.ready){color:#706257;background:#e3dbd0}
+@keyframes scent-drift{0%,100%{transform:translate(0,5px) scale(.95);opacity:.2}50%{transform:translate(9px,-8px) scale(1.08);opacity:.55}}
+@media(max-width:380px){.lp-main{padding-inline:16px}.lp-head{margin-inline:-16px}.lp-dock{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){.lp-smoke,.lp-main>*{animation:none}}
 </style>
 
 <script>window.addEventListener('error',function(e){var d=document.getElementById('rl-err');if(!d){if(!document.body)return;d=document.createElement('pre');d.id='rl-err';d.style.cssText='white-space:pre-wrap;padding:12px;margin:0;background:#FBF6EE;color:#4A3F35;font:12px/1.6 monospace;border-bottom:1px solid #D8CFC4';document.body.insertBefore(d,document.body.firstChild)}d.textContent+='エラー：'+(e.message||'')+'（'+String(e.filename||'').split('/').pop()+' '+(e.lineno||'')+'行）\n'});</script>
@@ -284,7 +296,7 @@ function rlLoginOk(){var g=state.signup;return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test
 function landing(){
   var g=state.signup,th=g.role==='ther',ready=!!(g.role&&g.agree==='yes');
   var h='<div class="lp">'+LP_CURT+'<div class="lp-hair" aria-hidden="true"></div><main class="lp-main">';
-  h+='<header class="lp-head">'+LP_DECO+'<div class="lp-band"><div class="lp-row"><span class="lp-sub" style="font-size:12px">Private Relaxation Sanctuary</span></div><h1 class="lp-title">Relamatch</h1><div class="lp-rule"></div><p class="lp-sub" style="margin:0">リラクゼーションの個人セラピストと、お客さんをつなぐ</p></div></header>';
+  h+='<header class="lp-head"><div class="lp-hero" role="img" aria-label="柔らかな自然光に包まれたお香"><svg class="lp-smoke" viewBox="0 0 100 150" aria-hidden="true"><path d="M55 145 C25 115 85 95 49 65 S65 25 38 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".65"/></svg></div><div class="lp-brand"><div class="lp-kicker">PRIVATE RELAXATION SANCTUARY</div><h1 class="lp-title">Relamatch</h1><h2>心ほどける、ひととき。</h2><p>日常に、上質な癒しを。<br>あなたに合うセラピストと出会う。</p></div></header>';
   h+='<section class="lp-card"><div class="lp-h"><h2>はじめに</h2></div><p>ご利用には、会員登録が必要です。使い方とルールをご確認のうえ、同意してください。</p></section>';
   h+='<section><div class="lp-h" style="padding:0 4px"><h2>1. ご利用の立場</h2><span>いずれかを選択</span></div><div class="lp-roles" role="radiogroup">'+
    '<label class="lp-role'+(g.role==='cust'?' on':'')+'"><input type="radio" name="regrole" value="cust"'+(g.role==='cust'?' checked':'')+'><span class="lp-dot"><i></i></span><div><b>お客さんとして使う</b><small>個人セラピストを探して施術を予約する</small></div></label>'+
